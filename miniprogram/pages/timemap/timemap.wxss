@@ -1,6 +1,7 @@
 .hero {
   background: var(--hero-timemap);
   color: #FFFFFF;
+  padding: 22rpx 26rpx;
 }
 
 .hero-title {
@@ -8,18 +9,212 @@
   font-weight: 700;
 }
 
-.refresh-btn {
-  font-size: 24rpx;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 6rpx 20rpx;
+.mode-switch {
+  display: flex;
+  background: rgba(255, 255, 255, 0.22);
   border-radius: 999rpx;
+  padding: 4rpx;
+}
+
+.mode-btn {
+  padding: 6rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.mode-active {
+  background: #FFFFFF;
+  color: #0F766E;
+  font-weight: 700;
 }
 
 .hero-sub {
   display: block;
   font-size: 22rpx;
-  opacity: 0.9;
-  margin-top: 12rpx;
+  opacity: 0.92;
+  margin-top: 10rpx;
+}
+
+.map-card {
+  padding: 16rpx;
+}
+
+.map-box {
+  position: relative;
+  width: 100%;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: #E2E8F0;
+}
+
+.map-img {
+  width: 100%;
+  display: block;
+}
+
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+}
+
+.pin-selected {
+  z-index: 20;
+  transform: translate(-50%, -50%) scale(1.14);
+}
+
+.pin-dot {
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 50%;
+  border: 3rpx solid #FFFFFF;
+  box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.35);
+  background: #2563EB;
+}
+
+.pin-free .pin-dot { background: #10B981; }
+.pin-moderate .pin-dot { background: #F59E0B; }
+.pin-crowded .pin-dot { background: #EF4444; }
+.pin-custom .pin-dot { background: #7C3AED; }
+.pin-draft .pin-dot { background: #EC4899; width: 26rpx; height: 26rpx; }
+
+.pin-label {
+  margin-top: 3rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: rgba(15, 23, 42, 0.80);
+  color: #FFFFFF;
+  font-size: 18rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pin-selected .pin-label {
+  background: #2563EB;
+}
+
+.pin-custom .pin-label {
+  background: #6D28D9;
+}
+
+.map-toolbar {
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: var(--border-divider);
+}
+
+.legend {
+  gap: 12rpx;
+}
+
+.leg-item {
+  font-size: 20rpx;
+  color: var(--text-sub);
+}
+
+.add-place-btn {
+  background: var(--primary);
+  color: #FFFFFF;
+  font-size: 23rpx;
+  font-weight: 600;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+}
+
+.add-form {
+  border: var(--border-accent);
+}
+
+.form-input {
+  width: 100%;
+  background: var(--bg-page);
+  color: var(--text-main);
+  border: 2rpx solid #CBD5E1;
+  border-radius: 14rpx;
+  padding: 14rpx 18rpx;
+  font-size: 26rpx;
+}
+
+.pill-row {
+  gap: 12rpx;
+  margin: 14rpx 0;
+}
+
+.form-pill {
+  flex: 1;
+  text-align: center;
+  padding: 12rpx 8rpx;
+  border-radius: 12rpx;
+  background: var(--bg-subtle);
+  color: var(--text-sub);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.form-pill-active {
+  background: var(--bg-soft);
+  color: var(--text-accent);
+  border: 2rpx solid var(--primary);
+}
+
+.picker-line {
+  padding: 10rpx 0;
+}
+
+.picker-val {
+  background: var(--bg-soft);
+  color: var(--text-accent);
+  font-size: 24rpx;
+  font-weight: 600;
+  padding: 6rpx 18rpx;
+  border-radius: 10rpx;
+}
+
+.detail-card {
+  border-left: var(--card-left-accent);
+}
+
+.detail-name {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.close-x {
+  font-size: 30rpx;
+  color: var(--text-sub);
+  padding: 4rpx 12rpx;
+}
+
+.sub-section-label {
+  display: block;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: var(--text-accent);
+  margin-bottom: 10rpx;
+}
+
+.sub-poi-box {
+  background: var(--bg-subtle);
+  border-radius: 14rpx;
+  padding: 14rpx 18rpx;
+  margin-top: 10rpx;
+}
+
+.sub-poi-title {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.sub-wait {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--text-accent);
 }
 
 .poi-card {
@@ -60,9 +255,9 @@
 }
 
 .rep-btn {
-  background: var(--bg-subtle);
+  background: var(--bg-card);
   border: var(--border-card);
-  padding: 8rpx 16rpx;
+  padding: 6rpx 14rpx;
   border-radius: 999rpx;
   font-size: 22rpx;
   color: var(--text-main);

@@ -1,34 +1,196 @@
 <view class="page-root {{themeClass}}">
   <season-deco enabled="{{seasonDecoEnabled}}" season="{{seasonKey}}" />
   <view class="page-wrap">
-  <view class="card hero">
-    <view class="row-between">
-      <text class="hero-title">🗺️ {{campusName}}</text>
-      <text class="refresh-btn" bindtap="loadTimeMap">刷新</text>
-    </view>
-    <text class="hero-sub">基于先验潮汐曲线 + 同学匿名实时众包（EMA 时间衰减融合），点击任意地点可顺手报路况</text>
-  </view>
-
-  <view wx:for="{{pois}}" wx:key="poi_id" class="card poi-card">
-    <view class="row-between">
-      <view>
-        <text class="poi-name">{{item.name}}</text>
-        <view class="muted" style="margin-top: 6rpx;">{{item.badge_text}}</view>
+    <!-- 顶栏：校区标题 + 地图/列表一键切换 -->
+    <view class="card hero">
+      <view class="row-between">
+        <text class="hero-title">🗺️ {{campusShortName}}</text>
+        <view class="mode-switch">
+          <text class="mode-btn {{viewMode === 'MAP' ? 'mode-active' : ''}}" data-mode="MAP" bindtap="onSwitchMode">地图</text>
+          <text class="mode-btn {{viewMode === 'LIST' ? 'mode-active' : ''}}" data-mode="LIST" bindtap="onSwitchMode">列表</text>
+        </view>
       </view>
-      <view class="wait-box {{item.crowd_level === 'FREE' ? 'wait-free' : (item.crowd_level === 'MODERATE' ? 'wait-mod' : 'wait-crowd')}}">
-        <text class="wait-num">{{item.wait_min}}</text>
-        <text class="wait-unit">分钟</text>
-      </view>
+      <text class="hero-sub">
+        {{addingMode ? '👆 请直接点击地图上想添加的位置，或在下方绑定所属楼宇' : '点击地图上的楼宇查看详情与楼内服务点（超市/打印/咖啡等）'}}
+      </text>
     </view>
 
-    <view class="report-row row-between">
-      <text class="muted">我刚路过，顺手报一下：</text>
-      <view class="row-start" style="gap: 10rpx;">
-        <view class="rep-btn" data-id="{{item.poi_id}}" data-level="FREE" bindtap="onReport">🟢不排</view>
-        <view class="rep-btn" data-id="{{item.poi_id}}" data-level="MODERATE" bindtap="onReport">🟡小排</view>
-        <view class="rep-btn" data-id="{{item.poi_id}}" data-level="CROWDED" bindtap="onReport">🔴很挤</view>
+    <!-- 视图一：交互式手绘平面图 -->
+    <view wx:if="{{viewMode === 'MAP'}}">
+      <view class="card map-card">
+        <view id="campusMapBox" class="map-box" bindtap="onTapMapCanvas">
+          <image class="map-img" src="{{mapImage}}" mode="widthFix" />
+
+          <!-- 公共楼宇主点位（防重叠聚合） -->
+          <view
+            wx:for="{{mapPins}}"
+            wx:key="id"
+            class="map-pin {{selectedPin && selectedPin.id === item.id ? 'pin-selected' : ''}} pin-{{item.dotTone}}"
+            style="left: {{item.x}}%; top: {{item.y}}%;"
+            data-id="{{item.id}}"
+            catchtap="onTapPin"
+          >
+            <view class="pin-dot"></view>
+            <text class="pin-label">{{item.short_name}}</text>
+          </view>
+
+          <!-- 用户个人自定义地点（紫色星标，可自由删除） -->
+          <view
+            wx:for="{{customPlaces}}"
+            wx:key="id"
+            class="map-pin pin-custom {{selectedPin && selectedPin.id === item.id ? 'pin-selected' : ''}}"
+            style="left: {{item.x}}%; top: {{item.y}}%;"
+            data-id="{{item.id}}"
+            catchtap="onTapCustomPin"
+          >
+            <view class="pin-dot"></view>
+            <text class="pin-label">★{{item.short_name}}</text>
+          </view>
+
+          <!-- 添加模式下的临时落点预览 -->
+          <view
+            wx:if="{{addingMode && draftCoord}}"
+            class="map-pin pin-draft"
+            style="left: {{draftCoord.x}}%; top: {{draftCoord.y}}%;"
+          >
+            <view class="pin-dot"></view>
+            <text class="pin-label">新地点</text>
+          </view>
+        </view>
+
+        <view class="map-toolbar row-between">
+          <view class="legend row-start">
+            <text class="leg-item">🟢空闲</text>
+            <text class="leg-item">🟡小排</text>
+            <text class="leg-item">🔴很挤</text>
+            <text class="leg-item">★我的点</text>
+          </view>
+          <view class="add-place-btn" bindtap="onToggleAddMode">
+            {{addingMode ? '取消添加' : '+ 添加地点'}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 新增个人自定义地点表单（简洁实用，自动算步行耗时） -->
+      <view class="card add-form" wx:if="{{addingMode}}">
+        <view class="section-title" style="font-size: 28rpx;">✨ 添加我的常用地点</view>
+        <input
+          class="form-input"
+          placeholder="地点名称（如：实验室机房、3层隐藏打印机）"
+          value="{{draftName}}"
+          bindinput="onDraftNameInput"
+        />
+        <view class="pill-row row-start">
+          <view
+            class="form-pill {{draftBindMode === 'BUILDING' ? 'form-pill-active' : ''}}"
+            data-m="BUILDING"
+            bindtap="onSwitchBindMode"
+          >🏢 绑定楼宇(继承距离)</view>
+          <view
+            class="form-pill {{draftBindMode === 'COORD' ? 'form-pill-active' : ''}}"
+            data-m="COORD"
+            bindtap="onSwitchBindMode"
+          >📍 地图落点(自动推算)</view>
+        </view>
+
+        <view wx:if="{{draftBindMode === 'BUILDING'}}" class="row-between picker-line">
+          <text class="muted">所属主楼宇</text>
+          <picker mode="selector" range="{{buildingNames}}" value="{{draftBuildingIdx}}" bindchange="onDraftBuildingChange">
+            <view class="picker-val">{{buildingNames[draftBuildingIdx]}} ▾</view>
+          </picker>
+        </view>
+        <view wx:else class="muted" style="margin: 10rpx 0;">
+          {{draftCoord ? ('已选地图坐标 (' + draftCoord.x + '%, ' + draftCoord.y + '%)，将按比例尺自动推算步行分钟数') : '请点击上方校园地图的任意位置落点'}}
+        </view>
+
+        <input
+          class="form-input"
+          style="margin-top: 12rpx;"
+          placeholder="备注/开放时间（可选，如：2层东侧 08:00-22:00）"
+          value="{{draftDesc}}"
+          bindinput="onDraftDescInput"
+        />
+        <button class="btn-primary" style="margin-top: 16rpx;" bindtap="onSaveCustomPlace">保存我的地点</button>
+      </view>
+
+      <!-- 极简地点详情卡（点击任意点位展开，零臃肿按钮） -->
+      <view class="card detail-card" wx:if="{{selectedPin && !addingMode}}">
+        <view class="row-between">
+          <view>
+            <text class="detail-name">{{selectedPin.name}}</text>
+            <text class="pill {{selectedPin.isCustom ? 'pill-blue' : 'pill-gray'}}" style="margin-left: 12rpx; padding: 4rpx 14rpx; font-size: 20rpx;">
+              {{selectedPin.isCustom ? '个人地点' : '校园公共'}}
+            </text>
+          </view>
+          <text class="close-x" bindtap="onCloseDetail">✕</text>
+        </view>
+
+        <view class="muted" style="margin-top: 10rpx;">🕒 开放时间：{{selectedPin.open || '07:00-22:30'}}</view>
+        <view class="muted" style="margin-top: 6rpx;">📝 {{selectedPin.desc || '校园常用地点'}}</view>
+        <view class="muted" style="margin-top: 6rpx;" wx:if="{{selectedPin.autoDistText}}">🚶 {{selectedPin.autoDistText}}</view>
+
+        <!-- 该点位自身若是 POI，展示实时排队与 1 秒上报 -->
+        <view class="sub-poi-box" wx:if="{{selectedPin.selfPoi}}">
+          <view class="row-between">
+            <text class="sub-poi-title">实时排队：约 {{selectedPin.selfPoi.wait_min}} 分钟</text>
+            <view class="row-start" style="gap: 8rpx;">
+              <view class="rep-btn" data-id="{{selectedPin.selfPoi.poi_id}}" data-level="FREE" bindtap="onReport">🟢不排</view>
+              <view class="rep-btn" data-id="{{selectedPin.selfPoi.poi_id}}" data-level="MODERATE" bindtap="onReport">🟡小排</view>
+              <view class="rep-btn" data-id="{{selectedPin.selfPoi.poi_id}}" data-level="CROWDED" bindtap="onReport">🔴很挤</view>
+            </view>
+          </view>
+          <text class="muted" style="margin-top: 6rpx; display: block;">{{selectedPin.selfPoi.badge_text}}</text>
+        </view>
+
+        <!-- 楼内子服务点聚合展示（如雁北→地超、雁西→好邻居、教综S→打印/售货机） -->
+        <view wx:if="{{selectedPin.subPois && selectedPin.subPois.length > 0}}" style="margin-top: 16rpx;">
+          <text class="sub-section-label">楼内服务点 ({{selectedPin.subPois.length}})</text>
+          <view wx:for="{{selectedPin.subPois}}" wx:key="poi_id" class="sub-poi-box">
+            <view class="row-between">
+              <text class="sub-poi-title">{{item.name}}</text>
+              <text class="sub-wait">{{item.wait_min}}分钟</text>
+            </view>
+            <view class="row-between" style="margin-top: 10rpx;">
+              <text class="muted" style="flex: 1;">{{item.badge_text}}</text>
+              <view class="row-start" style="gap: 8rpx;">
+                <view class="rep-btn" data-id="{{item.poi_id}}" data-level="FREE" bindtap="onReport">🟢</view>
+                <view class="rep-btn" data-id="{{item.poi_id}}" data-level="MODERATE" bindtap="onReport">🟡</view>
+                <view class="rep-btn" data-id="{{item.poi_id}}" data-level="CROWDED" bindtap="onReport">🔴</view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 个人自定义地点支持删除；公共地点防误删 -->
+        <view wx:if="{{selectedPin.isCustom}}" style="margin-top: 18rpx;">
+          <button class="btn-danger" bindtap="onDeleteCustomPlace">🗑️ 删除这个自定义地点</button>
+        </view>
       </view>
     </view>
-  </view>
+
+    <!-- 视图二：原有精简列表视图 -->
+    <view wx:else>
+      <view wx:for="{{pois}}" wx:key="poi_id" class="card poi-card">
+        <view class="row-between">
+          <view>
+            <text class="poi-name">{{item.name}}</text>
+            <view class="muted" style="margin-top: 6rpx;">{{item.badge_text}}</view>
+          </view>
+          <view class="wait-box {{item.crowd_level === 'FREE' ? 'wait-free' : (item.crowd_level === 'MODERATE' ? 'wait-mod' : 'wait-crowd')}}">
+            <text class="wait-num">{{item.wait_min}}</text>
+            <text class="wait-unit">分钟</text>
+          </view>
+        </view>
+
+        <view class="report-row row-between">
+          <text class="muted">我刚路过，顺手报一下：</text>
+          <view class="row-start" style="gap: 10rpx;">
+            <view class="rep-btn" data-id="{{item.poi_id}}" data-level="FREE" bindtap="onReport">🟢不排</view>
+            <view class="rep-btn" data-id="{{item.poi_id}}" data-level="MODERATE" bindtap="onReport">🟡小排</view>
+            <view class="rep-btn" data-id="{{item.poi_id}}" data-level="CROWDED" bindtap="onReport">🔴很挤</view>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 </view>

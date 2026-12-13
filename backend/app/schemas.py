@@ -46,6 +46,12 @@ class DismissTaskRequest(BaseModel):
     category: Optional[str] = None
 
 
+class ResolveConflictRequest(BaseModel):
+    user_id: str
+    keep_slot_id: int
+    drop_slot_ids: list[int]
+
+
 class ScheduleSlotItem(BaseModel):
     weekday: int = Field(ge=1, le=7)
     course_name: str

@@ -10,7 +10,10 @@ const CAMPUS_DATA = {
     nodes: [
       { id: 'SHAHE_JIAOZONG_S', short_name: '教综S楼', name: '教学实验综合楼 S楼', type: 'BUILDING', parent: 'SHAHE_JIAOZONG_S', floor: 1, categories: ['CLASSROOM'] },
       { id: 'SHAHE_JIAOZONG_N', short_name: '教综N楼', name: '教学实验综合楼 N楼', type: 'BUILDING', parent: 'SHAHE_JIAOZONG_N', floor: 1, categories: ['CLASSROOM'] },
-      { id: 'SHAHE_ZHIHUI', short_name: '智慧教学楼', name: '智慧教学楼', type: 'BUILDING', parent: 'SHAHE_ZHIHUI', floor: 1, categories: ['CLASSROOM'] },
+      { id: 'SHAHE_GONGJIAO', short_name: '公共教学楼', name: '公共教学楼 (东/西区)', type: 'BUILDING', parent: 'SHAHE_GONGJIAO', floor: 1, categories: ['CLASSROOM'] },
+      { id: 'SHAHE_ZHIHUI', short_name: '智慧教学楼', name: '智慧教学楼 (S1)', type: 'BUILDING', parent: 'SHAHE_ZHIHUI', floor: 1, categories: ['CLASSROOM'] },
+      { id: 'SHAHE_GONGCHENG', short_name: '工程实验楼(S3)', name: '工程实验楼 (S3)', type: 'BUILDING', parent: 'SHAHE_GONGCHENG', floor: 1, categories: ['CLASSROOM', 'LAB'] },
+      { id: 'SHAHE_DORM_YANXI', short_name: '雁西宿舍', name: '雁西学生公寓', type: 'BUILDING', parent: 'SHAHE_DORM_YANXI', floor: 1, categories: ['DORM'] },
       { id: 'SHAHE_LIBRARY', short_name: '图书馆', name: '沙河图书馆', type: 'BUILDING', parent: 'SHAHE_LIBRARY', floor: 1, categories: ['LIBRARY'] },
       { id: 'SHAHE_DORM_YANBEI', short_name: '雁北宿舍', name: '雁北学生公寓', type: 'BUILDING', parent: 'SHAHE_DORM_YANBEI', floor: 1, categories: ['DORM'] },
       { id: 'SHAHE_CANTEEN', short_name: '学生食堂', name: '沙河学生食堂', type: 'POI', parent: 'SHAHE_CANTEEN', floor: 1, categories: ['CANTEEN'], wait: 2.5 },
@@ -19,17 +22,22 @@ const CAMPUS_DATA = {
       { id: 'SHAHE_ADMIN', short_name: '学生事务中心', name: '沙河学生事务中心', type: 'POI', parent: 'SHAHE_ADMIN', floor: 2, categories: ['ADMIN'], wait: 3.0 },
       { id: 'SHAHE_COFFEE_ZH', short_name: '智慧楼咖啡', name: '智慧教学楼一层咖啡自提点', type: 'POI', parent: 'SHAHE_ZHIHUI', floor: 1, categories: ['COFFEE'], wait: 2.0 },
       { id: 'SHAHE_VENDING_JZS', short_name: '教综S售货机', name: '教综S楼自动售货机', type: 'POI', parent: 'SHAHE_JIAOZONG_S', floor: 1, categories: ['VENDING'], wait: 0.5 },
-      { id: 'SHAHE_GARDEN', short_name: '中心绿地', name: '沙河中心绿地步道', type: 'POI', parent: 'SHAHE_GARDEN', floor: 1, categories: ['OUTDOOR'], wait: 0.0 }
+      { id: 'SHAHE_MART_DICHAO', short_name: '地超(雁北1号楼)', name: '地超（雁北1号楼）', type: 'POI', parent: 'SHAHE_DORM_YANBEI', floor: 1, categories: ['MART', 'VENDING'], wait: 1.5 },
+      { id: 'SHAHE_MART_HAOLINJU', short_name: '好邻居(雁西3号楼)', name: '好邻居（雁西3号楼）', type: 'POI', parent: 'SHAHE_DORM_YANXI', floor: 1, categories: ['MART', 'VENDING'], wait: 1.2 },
+      { id: 'SHAHE_GARDEN', short_name: '中心绿地', name: '沙河中心人工湖步道', type: 'POI', parent: 'SHAHE_GARDEN', floor: 1, categories: ['OUTDOOR'], wait: 0.0 }
     ],
     walk: {
-      SHAHE_JIAOZONG_S: { SHAHE_JIAOZONG_N: 2.0, SHAHE_ZHIHUI: 4.5, SHAHE_LIBRARY: 3.5, SHAHE_DORM_YANBEI: 7.5, SHAHE_CANTEEN: 5.5, SHAHE_EXPRESS: 6.5, SHAHE_ADMIN: 4.0, SHAHE_GARDEN: 2.5 },
-      SHAHE_JIAOZONG_N: { SHAHE_ZHIHUI: 4.0, SHAHE_LIBRARY: 3.0, SHAHE_DORM_YANBEI: 6.5, SHAHE_CANTEEN: 5.0, SHAHE_EXPRESS: 6.0, SHAHE_ADMIN: 4.5, SHAHE_GARDEN: 2.5 },
-      SHAHE_ZHIHUI: { SHAHE_LIBRARY: 4.0, SHAHE_DORM_YANBEI: 5.5, SHAHE_CANTEEN: 4.5, SHAHE_EXPRESS: 5.0, SHAHE_ADMIN: 5.0, SHAHE_GARDEN: 3.0 },
-      SHAHE_LIBRARY: { SHAHE_DORM_YANBEI: 6.0, SHAHE_CANTEEN: 4.0, SHAHE_EXPRESS: 5.5, SHAHE_ADMIN: 3.5, SHAHE_GARDEN: 2.0 },
-      SHAHE_DORM_YANBEI: { SHAHE_CANTEEN: 3.5, SHAHE_EXPRESS: 2.5, SHAHE_ADMIN: 7.0, SHAHE_GARDEN: 5.0 },
-      SHAHE_CANTEEN: { SHAHE_EXPRESS: 2.5, SHAHE_ADMIN: 5.5, SHAHE_GARDEN: 3.5 },
-      SHAHE_EXPRESS: { SHAHE_ADMIN: 6.5, SHAHE_GARDEN: 4.5 },
-      SHAHE_ADMIN: { SHAHE_GARDEN: 3.0 }
+      SHAHE_JIAOZONG_S: { SHAHE_JIAOZONG_N: 1.2, SHAHE_GONGJIAO: 2.0, SHAHE_ZHIHUI: 2.2, SHAHE_GONGCHENG: 2.0, SHAHE_LIBRARY: 2.8, SHAHE_DORM_YANBEI: 5.5, SHAHE_DORM_YANXI: 6.2, SHAHE_CANTEEN: 3.5, SHAHE_EXPRESS: 4.8, SHAHE_ADMIN: 3.8, SHAHE_GARDEN: 1.2 },
+      SHAHE_JIAOZONG_N: { SHAHE_GONGJIAO: 2.0, SHAHE_ZHIHUI: 1.8, SHAHE_GONGCHENG: 2.8, SHAHE_LIBRARY: 2.0, SHAHE_DORM_YANBEI: 4.8, SHAHE_DORM_YANXI: 6.5, SHAHE_CANTEEN: 4.2, SHAHE_EXPRESS: 4.5, SHAHE_ADMIN: 3.2, SHAHE_GARDEN: 2.0 },
+      SHAHE_GONGJIAO: { SHAHE_ZHIHUI: 3.5, SHAHE_GONGCHENG: 3.8, SHAHE_LIBRARY: 3.0, SHAHE_DORM_YANBEI: 3.8, SHAHE_DORM_YANXI: 4.5, SHAHE_CANTEEN: 2.0, SHAHE_EXPRESS: 3.0, SHAHE_ADMIN: 2.5, SHAHE_GARDEN: 1.5 },
+      SHAHE_ZHIHUI: { SHAHE_GONGCHENG: 2.2, SHAHE_LIBRARY: 2.5, SHAHE_DORM_YANBEI: 6.0, SHAHE_DORM_YANXI: 7.5, SHAHE_CANTEEN: 5.2, SHAHE_EXPRESS: 5.8, SHAHE_ADMIN: 4.5, SHAHE_GARDEN: 2.5 },
+      SHAHE_GONGCHENG: { SHAHE_LIBRARY: 3.8, SHAHE_DORM_YANBEI: 6.8, SHAHE_DORM_YANXI: 7.2, SHAHE_CANTEEN: 4.8, SHAHE_EXPRESS: 5.8, SHAHE_ADMIN: 5.2, SHAHE_GARDEN: 2.2 },
+      SHAHE_LIBRARY: { SHAHE_DORM_YANBEI: 4.2, SHAHE_DORM_YANXI: 6.8, SHAHE_CANTEEN: 4.8, SHAHE_EXPRESS: 4.8, SHAHE_ADMIN: 2.2, SHAHE_GARDEN: 3.2 },
+      SHAHE_DORM_YANBEI: { SHAHE_DORM_YANXI: 4.8, SHAHE_CANTEEN: 4.5, SHAHE_EXPRESS: 2.5, SHAHE_ADMIN: 2.2, SHAHE_GARDEN: 4.8 },
+      SHAHE_DORM_YANXI: { SHAHE_CANTEEN: 3.8, SHAHE_EXPRESS: 3.2, SHAHE_ADMIN: 5.8, SHAHE_GARDEN: 5.0 },
+      SHAHE_CANTEEN: { SHAHE_EXPRESS: 2.2, SHAHE_ADMIN: 4.2, SHAHE_GARDEN: 2.2 },
+      SHAHE_EXPRESS: { SHAHE_ADMIN: 3.2, SHAHE_GARDEN: 3.8 },
+      SHAHE_ADMIN: { SHAHE_GARDEN: 3.8 }
     },
     demoGaps: [
       { gap_id: 'g1', label: '高等数学下课 → 程序设计基础', start_time: '09:45', end_time: '10:10', gap_minutes: 25, start_node_id: 'SHAHE_JIAOZONG_S', start_node_name: '教综S楼', start_floor: 4, end_node_id: 'SHAHE_ZHIHUI', end_node_name: '智慧教学楼', end_floor: 3, suggested_energy_mode: 'ERRAND' },
@@ -136,11 +144,20 @@ function formatNowPlus(mins) {
   return `${hh}:${mm}`;
 }
 
+function getLocalDateStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 function localRecommend(req) {
   const campus = CAMPUS_DATA[req.campus_code] || CAMPUS_DATA.SHAHE;
   const excluded = new Set(req.exclude_task_ids || []);
   const speed = Math.max(0.7, Math.min(1.35, Number(req.walk_speed_factor || 1.0)));
-  const tasks = getLocalTasks().filter(t => (t.status === 'ACTIVE' || t.status === 'SUSPENDED') && !excluded.has(t.task_id));
+  const todayStr = getLocalDateStr();
+  const tasks = getLocalTasks().filter(t => (t.status === 'ACTIVE' || t.status === 'SUSPENDED') && !excluded.has(t.task_id) && t.cooldown_date !== todayStr);
   const overrides = getCrowdOverrides();
   const startNode = campus.nodes.find(n => n.id === req.start_node_id) || campus.nodes[0];
   const endNode = campus.nodes.find(n => n.id === req.end_node_id) || campus.nodes[1];
@@ -277,12 +294,75 @@ function localRecommend(req) {
   };
 }
 
+const MAP_PIN_LAYOUT = {
+  SHAHE: {
+    image: '/assets/maps/shahe.jpg',
+    ratio: 1.032, // height / width
+    scaleMinPerPct: 0.11, // 约 100m 比例尺换算：地图每 1% 距离约 0.11 分钟步行
+    pins: [
+      { id: 'SHAHE_DORM_YANBEI', short_name: '雁北宿舍', name: '学生公寓雁北园', x: 43, y: 50, open: '全天开放', desc: '雁北1-6号楼，含1号楼「地超」超市' },
+      { id: 'SHAHE_CLINIC', short_name: '医务室', name: '沙河校医院/医务室', x: 56, y: 42, open: '08:00-17:30', desc: '北邮星塔西侧，基础诊疗与开药' },
+      { id: 'SHAHE_ADMIN', short_name: '综合办公楼', name: '综合办公楼 / 学生活动中心', x: 59, y: 50, open: '08:30-17:00', desc: '学生事务盖章、文创店与学生活动中心' },
+      { id: 'SHAHE_LIBRARY', short_name: '图书馆', name: '沙河图书馆', x: 71, y: 50, open: '07:30-22:30', desc: '借还书、自习与1层自助打印区' },
+      { id: 'SHAHE_DORM_YANXI', short_name: '雁西宿舍', name: '学生公寓雁西园', x: 24, y: 79, open: '全天开放', desc: '雁西1-6号楼，含3号楼「好邻居」超市' },
+      { id: 'SHAHE_DORM_YANNAN', short_name: '雁南宿舍', name: '学生公寓雁南园', x: 44, y: 70, open: '全天开放', desc: '雁南1-5号楼，近学生餐厅与南区动线' },
+      { id: 'SHAHE_EXPRESS', short_name: '菜鸟驿站', name: '沙河菜鸟驿站', x: 45, y: 61, open: '09:00-21:00', desc: '午晚高峰易排队，建议上午课间顺路取件' },
+      { id: 'SHAHE_GONGJIAO', short_name: '公共教学楼', name: '公共教学楼(东/西区)', x: 56, y: 64, open: '07:00-22:30', desc: '东/西区教室与礼堂，紧邻教综与食堂' },
+      { id: 'SHAHE_CANTEEN', short_name: '学生餐厅', name: '沙河学生餐厅', x: 55, y: 79, open: '06:40-21:30', desc: '11:45-12:35 为午高峰，建议错峰就餐' },
+      { id: 'SHAHE_JIAOZONG_N', short_name: '教综N楼', name: '教学实验综合楼 N楼', x: 72, y: 60, open: '07:00-22:30', desc: '主力教学楼，紧邻智慧楼与图书馆' },
+      { id: 'SHAHE_JIAOZONG_S', short_name: '教综S楼', name: '教学实验综合楼 S楼', x: 72, y: 67, open: '07:00-22:30', desc: '含1层自助打印点与自动售货机' },
+      { id: 'SHAHE_ZHIHUI', short_name: '智慧教学楼', name: '智慧教学楼 (S1)', x: 84, y: 61, open: '07:00-22:30', desc: '含1层咖啡自提点，近教综N楼' },
+      { id: 'SHAHE_GONGCHENG', short_name: '工程实验楼', name: '工程实验楼 (S3)', x: 85, y: 74, open: '07:30-22:00', desc: '物理实验、数电实验等实验教学区' },
+      { id: 'SHAHE_GARDEN', short_name: '中心人工湖', name: '中心人工湖与绿地', x: 72, y: 75, open: '06:00-23:00', desc: '课间散步回血放松区域' }
+    ]
+  },
+  BENBU: {
+    image: '/assets/maps/benbu.jpg',
+    ratio: 1.41,
+    scaleMinPerPct: 0.08,
+    pins: [
+      { id: 'BENBU_DORM', short_name: '学生公寓', name: '学苑学生公寓区', x: 28, y: 24, open: '全天开放', desc: '西侧学生公寓群' },
+      { id: 'BENBU_CANTEEN', short_name: '综合食堂', name: '综合食堂', x: 35, y: 22, open: '06:40-21:30', desc: '紧邻学十、学七公寓' },
+      { id: 'BENBU_EXPRESS', short_name: '快递站', name: '北门快递站', x: 50, y: 13, open: '09:00-21:00', desc: '北门东侧，午晚高峰易排队' },
+      { id: 'BENBU_ACT_CENTER', short_name: '学生活动中心', name: '学生活动中心', x: 49, y: 22, open: '07:30-22:00', desc: '含咖啡自提点与活动场地' },
+      { id: 'BENBU_MART', short_name: '物美/风味', name: '物美超市/学苑打印/风味餐厅', x: 57, y: 28, open: '07:30-22:30', desc: '一站式生活补给与打印区' },
+      { id: 'BENBU_LIBRARY', short_name: '图书馆', name: '本部图书馆', x: 60, y: 37, open: '07:30-22:30', desc: '自习与图书借还' },
+      { id: 'BENBU_JIAO4', short_name: '教四楼', name: '教四楼', x: 30, y: 49, open: '07:00-22:30', desc: '西侧主力教学楼' },
+      { id: 'BENBU_ADMIN', short_name: '教一/办公楼', name: '教一楼 / 行政办公楼', x: 55, y: 49, open: '08:30-17:00', desc: '行政办事与教学区' },
+      { id: 'BENBU_WEILAI', short_name: '未来学习大楼', name: '未来学习大楼', x: 61, y: 58, open: '07:00-22:30', desc: '研讨与自习教学楼' },
+      { id: 'BENBU_JIAO3', short_name: '教三楼', name: '教三楼', x: 30, y: 68, open: '07:00-22:30', desc: '高楼层课间电梯繁忙，1层含自助打印与售货机' },
+      { id: 'BENBU_JIAO2', short_name: '教二楼', name: '教二楼', x: 55, y: 68, open: '07:00-22:30', desc: '中南侧教学楼' },
+      { id: 'BENBU_CLINIC', short_name: '校医院', name: '本部校医院', x: 30, y: 75, open: '08:00-17:30', desc: '紧邻教三楼南侧' }
+    ]
+  }
+};
+
+function getCustomPlaces(campusCode) {
+  return wx.getStorageSync(`youwang_custom_places_${campusCode}`) || [];
+}
+
+function saveCustomPlaces(campusCode, list) {
+  wx.setStorageSync(`youwang_custom_places_${campusCode}`, list);
+}
+
+function estimateWalkByCoord(campusCode, x, y, targetPinId) {
+  const layout = MAP_PIN_LAYOUT[campusCode] || MAP_PIN_LAYOUT.SHAHE;
+  const target = layout.pins.find(p => p.id === targetPinId);
+  if (!target) return 3.0;
+  const manhattan = Math.abs(x - target.x) + Math.abs(y - target.y);
+  return Math.max(0.5, Number((manhattan * layout.scaleMinPerPct).toFixed(1)));
+}
+
 module.exports = {
   CAMPUS_DATA,
+  MAP_PIN_LAYOUT,
   DEFAULT_TEMPLATES,
   getLocalTasks,
   saveLocalTasks,
   localRecommend,
+  getCustomPlaces,
+  saveCustomPlaces,
+  estimateWalkByCoord,
   reportLocalCrowd(poiId, waitLevel) {
     const map = { FREE: { wait_min: 0.5, label: '无需排队' }, MODERATE: { wait_min: 3.5, label: '小排一会儿' }, CROWDED: { wait_min: 8.0, label: '排队较长' } };
     const ov = getCrowdOverrides();

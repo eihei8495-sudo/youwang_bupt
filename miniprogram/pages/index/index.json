@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "邮往直前 · 今日空档"
+  "navigationBarTitleText": "邮往直前",
+  "usingComponents": {
+    "season-deco": "/components/season-deco/season-deco"
+  }
 }

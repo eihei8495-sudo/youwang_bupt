@@ -1,34 +1,18 @@
 <view class="page-root {{themeClass}}">
   <season-deco enabled="{{seasonDecoEnabled}}" season="{{seasonKey}}" />
   <view class="page-wrap">
-  <!-- 顶部状态条：校区 + 联机状态 + A/B 视角演示切换 -->
+  <!-- 精简顶部单行栏：校区 + 剪贴板取件码快捷入口（调试/AB切换已收进设置页） -->
   <view class="top-bar row-between">
-    <view class="row-start">
-      <view class="pill pill-blue">{{campusCode === 'SHAHE' ? '📍 北邮沙河校区' : '📍 北邮西土城本部'}}</view>
-      <view class="pill {{isOffline ? 'pill-yellow' : 'pill-green'}}" style="margin-left: 12rpx;">
-        {{isOffline ? '离线引擎' : '实时引擎'}}
-      </view>
+    <view class="row-start" style="gap: 10rpx;">
+      <view class="pill pill-blue">{{campusCode === 'SHAHE' ? '📍 沙河校区' : '📍 西土城本部'}}</view>
+      <text class="mini-season" wx:if="{{seasonDecoEnabled && seasonInfo}}" bindtap="onCloseSeasonDeco">{{seasonInfo.icon}}{{seasonInfo.name}} ×</text>
     </view>
-    <view class="pill {{abGroup === 'TREATMENT' ? 'pill-blue' : 'pill-gray'}}" bindtap="toggleABDemo">
-      {{abGroup === 'TREATMENT' ? 'A/B: 智能三元' : 'A/B: 传统清单'}}
-    </view>
+    <view class="pill pill-gray" bindtap="onSniffClipboard">📋 识取件码</view>
   </view>
 
-  <!-- 季节小问候条（开启季节装饰时显示，可点右侧关闭） -->
-  <view class="season-banner row-between" wx:if="{{seasonDecoEnabled && seasonInfo}}">
-    <text class="season-msg">{{seasonInfo.icon}} {{seasonInfo.name}} · {{seasonInfo.greeting}}</text>
-    <text class="season-close" bindtap="onCloseSeasonDeco">关闭装饰 ×</text>
-  </view>
-
-  <!-- 正向激励战绩条（替代未完成红点焦虑） -->
-  <view class="stats-bar row-between" wx:if="{{weeklyStats}}">
+  <!-- 有实际完成记录时才展示正向战绩条（避免首日全 0 占屏） -->
+  <view class="stats-bar row-between" wx:if="{{weeklyStats && weeklyStats.completed_count > 0}}">
     <text class="stats-text">🏆 本周已抢回 {{weeklyStats.reclaimed_minutes}} 分钟碎片 · 完成 {{weeklyStats.completed_count}} 件 · 少绕路 {{weeklyStats.saved_detour_meters}}m</text>
-  </view>
-
-  <!-- 剪贴板一键嗅探取件码/通知入口 -->
-  <view class="clip-bar row-between" bindtap="onSniffClipboard">
-    <text class="clip-text">📋 复制了快递取件码或群通知？点此 1 秒识别加入待办</text>
-    <text class="clip-act">识别 ›</text>
   </view>
 
   <!-- 空档上下文胶囊（支持实时状态显示 + 老师拖堂 -5m 快捷微调） -->
@@ -39,7 +23,7 @@
     </view>
     <view class="context-route">
       <text class="route-node">{{startNodeName}} {{startFloor}}F</text>
-      <text class="route-arrow"> ──({{gapMinutes}}分钟)──▶ </text>
+      <text class="route-arrow">─ {{gapMinutes}}分 ─▶</text>
       <text class="route-node">{{endNodeName}} {{endFloor}}F</text>
     </view>
     <view class="context-sub row-between">
@@ -47,7 +31,8 @@
         <view class="drag-btn" catchtap="onTeacherOvertime">老师拖堂 -5m</view>
         <view class="drag-btn" catchtap="onAddFiveMin">+5m</view>
       </view>
-      <text wx:if="{{filteredOutCount > 0}}">已筛除 {{filteredOutCount}} 项来不及任务</text>
+      <text wx:if="{{!hasCustomSchedule}}" class="demo-sched-link" catchtap="onGoSettings">演示课表 · 去导入我的 ›</text>
+      <text wx:elif="{{filteredOutCount > 0}}">已筛除 {{filteredOutCount}} 项来不及任务</text>
       <text wx:else>步速 {{walkSpeedFactor}}x 已校准</text>
     </view>
   </view>
@@ -120,21 +105,27 @@
     >☕ 放松回血</view>
   </view>
 
-  <!-- 推荐结果卡片区（最多收敛 2-3 张） -->
-  <view class="row-between" style="margin: 12rpx 4rpx 18rpx;">
-    <text class="section-title" style="margin-bottom: 0;">
-      {{abGroup === 'TREATMENT' ? '为你精选的可行选项' : '对照组：普通待办清单'}}
-    </text>
-    <text class="muted" wx:if="{{computeMs > 0}}">耗时 {{computeMs}}ms</text>
+  <!-- 推荐结果卡片区（最多收敛 2-3 张 + 误跳过一键恢复） -->
+  <view class="row-between" style="margin: 8rpx 4rpx 14rpx;">
+    <text class="section-title" style="margin-bottom: 0;">为你精选的可行选项</text>
+    <text class="undo-pill" wx:if="{{excludedTaskIds.length > 0}}" bindtap="onRestoreDismissed">恢复跳过({{excludedTaskIds.length}}) ↺</text>
   </view>
 
   <view wx:if="{{loading}}" class="card empty-box">
     <text class="muted">正在计算三维路网与校园实时排队...</text>
   </view>
 
-  <view wx:elif="{{cards.length === 0}}" class="card empty-box">
-    <text class="empty-title">当前空档较紧，安心去下节课吧</text>
-    <text class="muted" style="margin-top: 8rpx; display: block;">可尝试增加空档时长或在任务库激活更多短任务</text>
+  <!-- 空态“安心出发卡”：当剩余时间太紧时给出明确无焦虑引导 -->
+  <view wx:elif="{{cards.length === 0}}" class="card empty-box depart-card">
+    <view class="depart-emoji">🚶‍♂️</view>
+    <text class="empty-title">当前空档较紧，安心直奔下一间教室吧</text>
+    <text class="muted" style="margin-top: 10rpx; display: block;">
+      前往 {{endNodeName}} {{endFloor}}F 留足上下楼与缓冲时间，路上顺便放空或听段播客即可，绝不迟到！
+    </text>
+    <view class="row-start" style="justify-content: center; gap: 16rpx; margin-top: 24rpx;">
+      <view class="btn-secondary" wx:if="{{excludedTaskIds.length > 0}}" bindtap="onRestoreDismissed">恢复已跳过卡片</view>
+      <view class="btn-secondary" bindtap="onAddFiveMin">如果没拖堂 +5m 重算</view>
+    </view>
   </view>
 
   <view wx:else>
@@ -145,10 +136,7 @@
     >
       <view class="row-between">
         <view class="pill {{item.is_bundle ? 'pill-blue' : 'pill-green'}}">{{item.detour_badge}}</view>
-        <view class="row-start" style="gap: 14rpx;">
-          <text class="score-tag" wx:if="{{abGroup === 'TREATMENT'}}">匹配度 {{item.scorePercent}}%</text>
-          <text class="swap-btn" wx:if="{{abGroup === 'TREATMENT'}}" data-idx="{{index}}" bindtap="onDismissCard">换一个 ↻</text>
-        </view>
+        <text class="swap-btn" wx:if="{{abGroup === 'TREATMENT'}}" data-idx="{{index}}" bindtap="onDismissCard">换一个 ↻</text>
       </view>
 
       <view class="rec-title">{{item.title}}</view>
@@ -165,12 +153,15 @@
         <text wx:for="{{item.reason_tags}}" wx:for-item="tag" wx:key="*this" class="reason-tag">{{tag}}</text>
       </view>
 
-      <view class="card-footer row-between">
-        <view class="leave-hint">
-          <text class="leave-label">防迟到红线：</text>
-          <text class="leave-time">最晚 {{item.breakdown.must_leave_at}} 动身</text>
+      <view class="card-footer">
+        <view class="leave-bar row-between">
+          <text class="leave-label">⚠️ 防迟到红线</text>
+          <text class="leave-time">最晚 {{item.breakdown.must_leave_at}} 必须动身</text>
         </view>
-        <view class="go-btn" data-idx="{{index}}" bindtap="onStartTask">立即去做 →</view>
+        <view class="footer-actions">
+          <button class="share-mini-btn" open-type="share" data-idx="{{index}}">喊室友</button>
+          <view class="go-btn" data-idx="{{index}}" bindtap="onStartTask">立即去做 →</view>
+        </view>
       </view>
     </view>
   </view>

@@ -14,6 +14,7 @@
     "backgroundColor": "#F3F6FB"
   },
   "tabBar": {
+    "custom": true,
     "color": "#64748B",
     "selectedColor": "#1D4ED8",
     "backgroundColor": "#FFFFFF",
@@ -29,17 +30,15 @@
       },
       {
         "pagePath": "pages/timemap/timemap",
-        "text": "时效地图"
+        "text": "时效图"
       },
       {
         "pagePath": "pages/settings/settings",
-        "text": "课表设置"
+        "text": "设置"
       }
     ]
   },
-  "usingComponents": {
-    "season-deco": "/components/season-deco/season-deco"
-  },
+  "lazyCodeLoading": "requiredComponents",
   "style": "v2",
   "sitemapLocation": "sitemap.json"
 }

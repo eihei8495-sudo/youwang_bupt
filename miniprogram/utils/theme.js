@@ -130,6 +130,13 @@ function applyNativeBars(cfg) {
   } catch (e) {}
 }
 
+const TAB_ROUTE_INDEX = {
+  'pages/index/index': 0,
+  'pages/tasks/tasks': 1,
+  'pages/timemap/timemap': 2,
+  'pages/settings/settings': 3
+};
+
 function syncPageTheme(page) {
   const cfg = getThemeConfig();
   const season = getSeasonInfo();
@@ -143,6 +150,15 @@ function syncPageTheme(page) {
       seasonInfo: season,
       seasonDecoEnabled: decoOn
     });
+  }
+  if (page && typeof page.getTabBar === 'function') {
+    const tabBar = page.getTabBar();
+    const tabIdx = TAB_ROUTE_INDEX[page.route];
+    if (tabBar && tabBar.setData) {
+      const update = { themeClass: cfg.className };
+      if (tabIdx !== undefined) update.selected = tabIdx;
+      tabBar.setData(update);
+    }
   }
   return { theme: cfg, season, seasonDecoEnabled: decoOn };
 }

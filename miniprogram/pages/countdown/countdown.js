@@ -12,10 +12,12 @@ Page({
     endFloor: 1,
     totalSec: 600,
     remainSec: 600,
+    deadlineTs: 0,
     remainText: '10:00',
     progressPercent: 100,
     statusTone: 'tone-green',
     showFeedback: false,
+    submitting: false,
     startedAt: 0
   },
 
@@ -31,6 +33,7 @@ Page({
     }
     const mustLeaveMin = Math.max(1, Number(exec.card.breakdown.must_leave_in_min || 8));
     const totalSec = Math.round(mustLeaveMin * 60);
+    const nowTs = Date.now();
 
     this.setData({
       card: exec.card,
@@ -39,11 +42,18 @@ Page({
       endFloor: exec.endFloor || 1,
       totalSec,
       remainSec: totalSec,
+      deadlineTs: nowTs + totalSec * 1000,
       remainText: this.formatSec(totalSec),
-      startedAt: Date.now()
+      startedAt: nowTs
     });
 
     this.startTimer();
+  },
+
+  onShow() {
+    if (this.data.deadlineTs > 0 && !this.data.showFeedback) {
+      this.syncRemainingFromClock();
+    }
   },
 
   onUnload() {
@@ -57,28 +67,32 @@ Page({
     return `${mm}:${ss}`;
   },
 
+  syncRemainingFromClock() {
+    const next = Math.max(0, Math.round((this.data.deadlineTs - Date.now()) / 1000));
+    const pct = Math.round((next / Math.max(1, this.data.totalSec)) * 100);
+    let tone = 'tone-green';
+    if (next <= 60) {
+      tone = 'tone-red';
+    } else if (next <= 180) {
+      tone = 'tone-yellow';
+    }
+    this.setData({
+      remainSec: next,
+      remainText: this.formatSec(next),
+      progressPercent: pct,
+      statusTone: tone
+    });
+    if (next === 60) {
+      wx.vibrateLong({});
+    }
+    if (next === 0 && this.timer) {
+      clearInterval(this.timer);
+    }
+  },
+
   startTimer() {
     this.timer = setInterval(() => {
-      const next = Math.max(0, this.data.remainSec - 1);
-      const pct = Math.round((next / Math.max(1, this.data.totalSec)) * 100);
-      let tone = 'tone-green';
-      if (next <= 60) {
-        tone = 'tone-red';
-      } else if (next <= 180) {
-        tone = 'tone-yellow';
-      }
-      this.setData({
-        remainSec: next,
-        remainText: this.formatSec(next),
-        progressPercent: pct,
-        statusTone: tone
-      });
-      if (next === 60) {
-        wx.vibrateLong({});
-      }
-      if (next === 0 && this.timer) {
-        clearInterval(this.timer);
-      }
+      this.syncRemainingFromClock();
     }, 1000);
   },
 
@@ -98,6 +112,8 @@ Page({
   },
 
   async submitFeedback(e) {
+    if (this.data.submitting) return;
+    this.setData({ submitting: true });
     const waitLevel = e.currentTarget.dataset.level || 'FREE';
     const app = getApp();
     const user = await app.ensureLogin();
@@ -123,6 +139,8 @@ Page({
   },
 
   async onTapCrowdedSuspend() {
+    if (this.data.submitting) return;
+    this.setData({ submitting: true });
     if (this.timer) clearInterval(this.timer);
     const app = getApp();
     const user = await app.ensureLogin();
@@ -142,6 +160,8 @@ Page({
   },
 
   async onTapPause() {
+    if (this.data.submitting) return;
+    this.setData({ submitting: true });
     if (this.timer) clearInterval(this.timer);
     const app = getApp();
     const user = await app.ensureLogin();

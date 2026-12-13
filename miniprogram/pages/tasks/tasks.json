@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "任务库与AI拆解"
+  "navigationBarTitleText": "任务库",
+  "usingComponents": {
+    "season-deco": "/components/season-deco/season-deco"
+  }
 }

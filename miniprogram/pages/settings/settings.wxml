@@ -46,7 +46,24 @@
       >北邮西土城本部</view>
     </view>
     <text class="muted" style="margin-top: 12rpx; display: block;">
-      系统与具体校区完全解耦，切换校区将自动加载对应路网矩阵、电梯高峰系数与演示课表。
+      切换后自动同步该校区的教学楼与校园办事点。
+    </text>
+  </view>
+
+  <!-- 非上课时间默认常驻位置（宿舍 / 图书馆） -->
+  <view class="card">
+    <view class="section-title">🏠 非上课时间默认位置</view>
+    <view class="home-grid">
+      <view
+        wx:for="{{homeOptions}}"
+        wx:key="id"
+        class="home-opt {{defaultHomeNode === item.id ? 'home-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSwitchHomeNode"
+      >{{item.label}}</view>
+    </view>
+    <text class="muted" style="margin-top: 12rpx; display: block;">
+      晚上或周末不在上课时间时，打开首页会自动定位到这里（若 2 小时内手动切换过楼宇，优先保留你上次选的位置）。
     </text>
   </view>
 
@@ -75,20 +92,26 @@
     </text>
   </view>
 
-  <!-- 10秒真课表批量导入（WakeUp JSON 或中文文本） -->
+  <!-- 10秒真课表批量导入（原生支持 WakeUp 导出的 .ics 文件一键选择） -->
   <view class="card">
     <view class="row-between" style="margin-bottom: 14rpx;">
-      <text class="section-title" style="margin-bottom: 0;">📥 10 秒导入真实课表</text>
-      <text class="reimport-link" bindtap="onFillSampleSchedule">填入示例格式</text>
+      <text class="section-title" style="margin-bottom: 0;">📥 导入 WakeUp 真实课表</text>
+      <text class="reimport-link" bindtap="onFillSampleSchedule">填入示例</text>
     </view>
+    <button class="btn-primary" style="margin-bottom: 16rpx;" bindtap="onChooseIcsFile">
+      📂 从微信聊天选择 WakeUp .ics 文件一键导入
+    </button>
+    <text class="muted" style="display: block; margin-bottom: 12rpx;">
+      推荐：在 WakeUp 点击「导出为日历(.ics)」发到微信文件传输助手，点上方按钮 3 秒导入（自动识别楼宇楼层并过滤已结课课程）。也可直接粘贴文本：
+    </text>
     <textarea
       class="sched-textarea"
-      placeholder="支持粘贴 WakeUp 导出 JSON，或每行一节课：&#10;周一 08:00-09:45 高等数学 教综S-402&#10;周一 10:10-11:50 程序设计 智慧楼305"
+      placeholder="支持粘贴 WakeUp .ics 内容、JSON 或每行一节课：&#10;周一 08:00-09:45 高等数学 教综S-402"
       value="{{scheduleRawText}}"
       bindinput="onScheduleTextInput"
-      maxlength="2000"
+      maxlength="50000"
     />
-    <button class="btn-primary" style="margin-top: 16rpx;" bindtap="onImportTextSchedule">解析并导入我的课表</button>
+    <button class="btn-secondary" style="margin-top: 14rpx;" bindtap="onImportTextSchedule">解析上方文本导入</button>
   </view>
 
   <!-- 锁屏/灵动岛 .ics 原生日历订阅 -->
@@ -99,6 +122,34 @@
     </text>
     <view class="url-box">{{icsUrl}}</view>
     <button class="btn-primary" style="margin-top: 18rpx;" bindtap="onCopyIcs">一键复制 .ics 订阅链接</button>
+  </view>
+
+  <!-- 补修/免听课程冲突一键消解卡片（仅当检测到时间重叠课程时出现） -->
+  <view class="card conflict-card" wx:if="{{conflicts && conflicts.length > 0}}">
+    <view class="section-title" style="color: #B45309;">⚠️ 检测到 {{conflicts.length}} 处课程时间冲突</view>
+    <text class="muted" style="display: block; margin-bottom: 16rpx;">
+      如因补修或免听导致同一时段有多门课，请点击你实际去上的那门（以确保出发楼层准确）：
+    </text>
+    <view wx:for="{{conflicts}}" wx:key="conflict_id" class="conflict-block">
+      <view class="conflict-time">{{item.day_label}} {{item.time_range}}</view>
+      <view
+        wx:for="{{item.courses}}"
+        wx:for-item="c"
+        wx:key="slot_id"
+        class="conflict-opt row-between"
+      >
+        <view>
+          <text class="conflict-cname">{{c.course_name}}</text>
+          <text class="muted" style="display: block;">📍 {{c.building_name}} {{c.floor}}F</text>
+        </view>
+        <view
+          class="keep-btn"
+          data-confid="{{item.conflict_id}}"
+          data-keepid="{{c.slot_id}}"
+          bindtap="onResolveConflict"
+        >我实际去这门</view>
+      </view>
+    </view>
   </view>
 
   <!-- 今日课表切分出的黄金碎片空档 -->
@@ -118,11 +169,24 @@
     </view>
   </view>
 
-  <!-- 隐私合规与实验分组声明 -->
+  <!-- 隐私保护声明 -->
   <view class="card">
-    <view class="section-title">🔒 隐私保护与 A/B 实验状态</view>
-    <view class="muted">• 当前实验分组：{{abGroup === 'TREATMENT' ? '实验组（三元匹配智能卡片）' : '对照组（传统待办清单）'}}</view>
-    <view class="muted" style="margin-top: 8rpx;">• 位置信息仅在端侧做楼宇级泛化，众包耗时反馈严格匿名脱敏，不追踪个人轨迹。</view>
+    <view class="section-title">🔒 隐私保护说明</view>
+    <view class="muted">• 位置仅在本地用于课间计算，不上传个人位置轨迹。</view>
+    <view class="muted" style="margin-top: 8rpx;">• 排队路况反馈完全匿名，帮助更多北邮同学少走冤枉路。</view>
+  </view>
+
+  <!-- 隐藏的答辩演示调试面板（连点底部版本号 3 次展开） -->
+  <view class="card" wx:if="{{showDevPanel}}">
+    <view class="row-between" style="margin-bottom: 12rpx;">
+      <text class="section-title" style="margin-bottom: 0;">🛠️ 答辩演示面板</text>
+      <text class="reimport-link" bindtap="onToggleABGroup">切换 A/B 视角</text>
+    </view>
+    <view class="muted">当前分组：{{abGroup === 'TREATMENT' ? '实验组（三元匹配智能卡片）' : '对照组（传统待办清单）'}}</view>
+  </view>
+
+  <view style="text-align: center; padding: 16rpx 0 32rpx;" bindtap="onTapVersion">
+    <text class="muted">邮往直前 · YouWang v1.0</text>
   </view>
   </view>
 </view>

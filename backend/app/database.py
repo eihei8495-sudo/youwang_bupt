@@ -11,9 +11,10 @@ from .config import DATA_DIR, DB_PATH
 
 
 def get_connection(db_path: Path | str = DB_PATH) -> sqlite3.Connection:
-    conn = sqlite3.connect(str(db_path), check_same_thread=False)
+    conn = sqlite3.connect(str(db_path), timeout=5.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA busy_timeout=5000;")
     conn.execute("PRAGMA foreign_keys=ON;")
     return conn
 
@@ -94,6 +95,7 @@ def init_db(db_path: Path | str = DB_PATH) -> None:
                 cognitive_load TEXT NOT NULL DEFAULT 'LOW',
                 is_recurring INTEGER NOT NULL DEFAULT 0,
                 pickup_code TEXT,
+                cooldown_until TEXT,
                 deadline TEXT,
                 status TEXT NOT NULL DEFAULT 'ACTIVE',
                 created_at TEXT NOT NULL,
@@ -129,6 +131,7 @@ def init_db(db_path: Path | str = DB_PATH) -> None:
         # 轻量向后兼容迁移（已有旧表时安全补齐新列）
         _ensure_column(conn, "users", "walk_speed_factor", "REAL NOT NULL DEFAULT 1.0")
         _ensure_column(conn, "user_tasks", "pickup_code", "TEXT")
+        _ensure_column(conn, "user_tasks", "cooldown_until", "TEXT")
 
         # 导入 50+ 预存校园任务库（幂等更新）
         preset_file = DATA_DIR / "preset_tasks_50.json"

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>邮往直前 · 校园实地采集工具</title>
+  <style>
+    :root {
+      --bg: #F3F6FB;
+      --card: #FFFFFF;
+      --primary: #2563EB;
+      --danger: #DC2626;
+      --success: #059669;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 14px 14px 90px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .header {
+      background: linear-gradient(135deg, #1E3A8A, #2563EB);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .header h1 { margin: 0; font-size: 18px; }
+    .header p { margin: 6px 0 0; font-size: 12px; opacity: 0.9; }
+    .tabs {
+      display: flex;
+      background: #E2E8F0;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    label { font-size: 13px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 4px; }
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #F8FAFC;
+      color: var(--text);
+    }
+    .clock {
+      text-align: center;
+      font-size: 52px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      margin: 14px 0 6px;
+      color: var(--text);
+    }
+    .clock-hint { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-start { background: var(--primary); color: #fff; }
+    .btn-stop { background: var(--success); color: #fff; }
+    .btn-cancel { background: #F1F5F9; color: #475569; margin-top: 8px; padding: 10px; font-size: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+      cursor: pointer;
+    }
+    .chip.done {
+      background: #ECFDF5;
+      color: #047857;
+      border-color: #A7F3D0;
+      text-decoration: line-through;
+    }
+    .pill-group { display: flex; gap: 8px; margin-bottom: 10px; }
+    .pill-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 10px;
+      background: #F1F5F9;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: #DBEAFE; color: #1D4ED8; }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 13px;
+    }
+    .log-del { color: var(--danger); font-size: 12px; padding: 4px 8px; cursor: pointer; }
+    .bottom-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      gap: 10px;
+      z-index: 50;
+    }
+    .bottom-bar button {
+      flex: 1;
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .b-copy { background: #EFF6FF; color: #1D4ED8; }
+    .b-json { background: #1D4ED8; color: #fff; }
+    .b-csv { background: #059669; color: #fff; }
+    .toast {
+      position: fixed;
+      top: 20px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="header">
+    <h1>📍 邮往直前 · 校园实地采集工具</h1>
+    <p id="summaryText">沙河校区实测版 · 锁屏走路秒表不掉秒 · 数据自动存本机</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('walk')" id="tab-walk">🚶 测步行</div>
+    <div class="tab" onclick="switchTab('elevator')" id="tab-elevator">🛗 测电梯</div>
+    <div class="tab" onclick="switchTab('queue')" id="tab-queue">⏱ 测排队</div>
+  </div>
+
+  <!-- 1. 步行路段面板 -->
+  <div id="panel-walk" class="card">
+    <div class="row">
+      <div style="flex:1">
+        <label>起点楼宇（一层门厅外3米）</label>
+        <select id="walkFrom"></select>
+      </div>
+      <div style="flex:1">
+        <label>终点楼宇（一层门厅外3米）</label>
+        <select id="walkTo"></select>
+      </div>
+    </div>
+    <div class="pill-group">
+      <div class="pill-btn active" id="dir-go" onclick="setWalkDir('去程')">➡️ 去程</div>
+      <div class="pill-btn" id="dir-back" onclick="setWalkDir('回程')">⬅️ 回程</div>
+      <div class="pill-btn active" id="crowd-off" onclick="setWalkPeak('平峰')">平峰</div>
+      <div class="pill-btn" id="crowd-on" onclick="setWalkPeak('课间高峰')">课间高峰</div>
+    </div>
+    <div class="clock" id="clock-walk">00:00.0</div>
+    <div class="clock-hint">走完点停止即自动保存（可随时锁屏放口袋）</div>
+    <button class="btn btn-start" id="btn-walk" onclick="toggleTimer('walk')">▶ 开始计时</button>
+    <button class="btn btn-cancel" id="cancel-walk" style="display:none" onclick="cancelTimer('walk')">取消本次</button>
+
+    <div style="margin-top:16px">
+      <label>必测 15 条核心相邻路段（点一下自动填入，测完划掉）</label>
+      <div class="chips" id="edgeChecklist"></div>
+    </div>
+  </div>
+
+  <!-- 2. 电梯等待面板 -->
+  <div id="panel-elevator" class="card" style="display:none">
+    <div class="row">
+      <div style="flex:2">
+        <label>教学楼</label>
+        <select id="elevBuilding"></select>
+      </div>
+      <div style="flex:1">
+        <label>所在楼层</label>
+        <select id="elevFloor">
+          <option value="2">2楼</option>
+          <option value="3" selected>3楼</option>
+          <option value="4">4楼</option>
+          <option value="5">5楼</option>
+          <option value="6">6楼</option>
+          <option value="7">7楼</option>
+        </select>
+      </div>
+    </div>
+    <div class="pill-group">
+      <div class="pill-btn active" id="ep-peak" onclick="setElevPeak('课间高峰')">🔴 课间高峰</div>
+      <div class="pill-btn" id="ep-off" onclick="setElevPeak('平峰')">🟢 平峰</div>
+    </div>
+    <div class="clock" id="clock-elevator">00:00.0</div>
+    <div class="clock-hint">按下电梯键点开始 → 真正挤进关门点停止</div>
+    <button class="btn btn-start" id="btn-elevator" onclick="toggleTimer('elevator')">▶ 按下电梯键</button>
+    <button class="btn btn-cancel" id="cancel-elevator" style="display:none" onclick="cancelTimer('elevator')">取消本次</button>
+  </div>
+
+  <!-- 3. 队尾追踪面板 -->
+  <div id="panel-queue" class="card" style="display:none">
+    <label>选择办事点 / POI（队尾追踪法：盯住刚排队的路人）</label>
+    <select id="queuePoi" style="margin-bottom:10px"></select>
+    <div class="clock" id="clock-queue">00:00.0</div>
+    <div class="clock-hint">路人站进队尾点开始 → 办完/取完离开点停止（自动记录当前时段）</div>
+    <button class="btn btn-start" id="btn-queue" onclick="toggleTimer('queue')">▶ 开始追踪队尾</button>
+    <button class="btn btn-cancel" id="cancel-queue" style="display:none" onclick="cancelTimer('queue')">取消本次</button>
+  </div>
+
+  <!-- 已采集数据列表 -->
+  <div class="card">
+    <div class="row" style="margin-bottom:6px">
+      <strong id="logCountTitle">已采集记录 (0)</strong>
+      <span style="font-size:12px;color:#DC2626;cursor:pointer" onclick="clearAll()">清空全部</span>
+    </div>
+    <div id="logList"></div>
+  </div>
+
+  <!-- 底部导出栏 -->
+  <div class="bottom-bar">
+    <button class="b-copy" onclick="copyJson()">📋 复制JSON</button>
+    <button class="b-json" onclick="downloadJson()">⬇️ 导出JSON</button>
+    <button class="b-csv" onclick="downloadCsv()">📊 导出CSV</button>
+  </div>
+
+<script>
+const NODES = [
+  { id: 'SHAHE_JIAOZONG_S', name: '教综S楼' },
+  { id: 'SHAHE_JIAOZONG_N', name: '教综N楼' },
+  { id: 'SHAHE_GONGJIAO', name: '公共教学楼' },
+  { id: 'SHAHE_ZHIHUI', name: '智慧教学楼(S1)' },
+  { id: 'SHAHE_GONGCHENG', name: '工程实验楼(S3)' },
+  { id: 'SHAHE_LIBRARY', name: '图书馆' },
+  { id: 'SHAHE_CANTEEN', name: '学生餐厅' },
+  { id: 'SHAHE_EXPRESS', name: '菜鸟驿站' },
+  { id: 'SHAHE_ADMIN', name: '综合办公楼/学活' },
+  { id: 'SHAHE_DORM_YANBEI', name: '雁北宿舍' },
+  { id: 'SHAHE_DORM_YANNAN', name: '雁南宿舍' },
+  { id: 'SHAHE_DORM_YANXI', name: '雁西宿舍' },
+  { id: 'SHAHE_MART', name: '校园超市' },
+  { id: 'SHAHE_CLINIC', name: '医务室' },
+  { id: 'SHAHE_GARDEN', name: '中心人工湖' }
+];
+
+const POIS = [
+  { id: 'SHAHE_EXPRESS', name: '菜鸟驿站' },
+  { id: 'SHAHE_CANTEEN', name: '学生餐厅' },
+  { id: 'SHAHE_PRINT_JZS_1F', name: '教综S自助打印' },
+  { id: 'SHAHE_PRINT_LIB', name: '图书馆打印' },
+  { id: 'SHAHE_ADMIN', name: '综合办公楼' },
+  { id: 'SHAHE_COFFEE_ZH', name: '智慧楼咖啡' },
+  { id: 'SHAHE_MART', name: '校园超市' },
+  { id: 'SHAHE_CLINIC', name: '医务室' }
+];
+
+const RECOMMENDED_EDGES = [
+  ['SHAHE_JIAOZONG_S', 'SHAHE_JIAOZONG_N'],
+  ['SHAHE_JIAOZONG_N', 'SHAHE_ZHIHUI'],
+  ['SHAHE_JIAOZONG_S', 'SHAHE_GONGCHENG'],
+  ['SHAHE_ZHIHUI', 'SHAHE_GONGCHENG'],
+  ['SHAHE_JIAOZONG_N', 'SHAHE_LIBRARY'],
+  ['SHAHE_JIAOZONG_S', 'SHAHE_GONGJIAO'],
+  ['SHAHE_GONGJIAO', 'SHAHE_CANTEEN'],
+  ['SHAHE_GONGJIAO', 'SHAHE_DORM_YANNAN'],
+  ['SHAHE_DORM_YANNAN', 'SHAHE_DORM_YANXI'],
+  ['SHAHE_DORM_YANNAN', 'SHAHE_CANTEEN'],
+  ['SHAHE_DORM_YANNAN', 'SHAHE_EXPRESS'],
+  ['SHAHE_DORM_YANBEI', 'SHAHE_ADMIN'],
+  ['SHAHE_LIBRARY', 'SHAHE_ADMIN'],
+  ['SHAHE_ADMIN', 'SHAHE_CLINIC'],
+  ['SHAHE_JIAOZONG_S', 'SHAHE_GARDEN']
+];
+
+const STORAGE_KEY = 'youwang_field_collector_v1';
+let state = {
+  tab: 'walk',
+  walkDir: '去程',
+  walkPeak: '平峰',
+  elevPeak: '课间高峰',
+  timers: { walk: null, elevator: null, queue: null },
+  raf: null,
+  records: JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
+};
+
+function nodeName(id) {
+  const f = NODES.find(n => n.id === id) || POIS.find(p => p.id === id);
+  return f ? f.name : id;
+}
+
+function initSelects() {
+  const opts = NODES.map(n => `<option value="${n.id}">${n.name}</option>`).join('');
+  document.getElementById('walkFrom').innerHTML = opts;
+  document.getElementById('walkTo').innerHTML = opts;
+  document.getElementById('walkTo').selectedIndex = 1;
+  document.getElementById('elevBuilding').innerHTML = NODES.slice(0, 6).map(n => `<option value="${n.id}">${n.name}</option>`).join('');
+  document.getElementById('queuePoi').innerHTML = POIS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  renderAll();
+}
+
+function switchTab(t) {
+  state.tab = t;
+  ['walk', 'elevator', 'queue'].forEach(k => {
+    document.getElementById('tab-' + k).classList.toggle('active', k === t);
+    document.getElementById('panel-' + k).style.display = k === t ? 'block' : 'none';
+  });
+}
+
+function setWalkDir(v) {
+  state.walkDir = v;
+  document.getElementById('dir-go').classList.toggle('active', v === '去程');
+  document.getElementById('dir-back').classList.toggle('active', v === '回程');
+}
+
+function setWalkPeak(v) {
+  state.walkPeak = v;
+  document.getElementById('crowd-off').classList.toggle('active', v === '平峰');
+  document.getElementById('crowd-on').classList.toggle('active', v === '课间高峰');
+}
+
+function setElevPeak(v) {
+  state.elevPeak = v;
+  document.getElementById('ep-peak').classList.toggle('active', v === '课间高峰');
+  document.getElementById('ep-off').classList.toggle('active', v === '平峰');
+}
+
+function formatMs(ms) {
+  const totalSec = ms / 1000;
+  const m = Math.floor(totalSec / 60);
+  const s = Math.floor(totalSec % 60);
+  const d = Math.floor((ms % 1000) / 100);
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${d}`;
+}
+
+function tickClocks() {
+  let running = false;
+  ['walk', 'elevator', 'queue'].forEach(k => {
+    if (state.timers[k]) {
+      running = true;
+      document.getElementById('clock-' + k).textContent = formatMs(Date.now() - state.timers[k]);
+    }
+  });
+  if (running) state.raf = requestAnimationFrame(tickClocks);
+}
+
+function toggleTimer(kind) {
+  const btn = document.getElementById('btn-' + kind);
+  const cancelBtn = document.getElementById('cancel-' + kind);
+  if (!state.timers[kind]) {
+    if (kind === 'walk' && document.getElementById('walkFrom').value === document.getElementById('walkTo').value) {
+      return showToast('起点和终点不能相同');
+    }
+    state.timers[kind] = Date.now();
+    btn.className = 'btn btn-stop';
+    btn.textContent = '⏹ 停止并保存本次数据';
+    cancelBtn.style.display = 'block';
+    tickClocks();
+  } else {
+    const elapsedSec = Number(((Date.now() - state.timers[kind]) / 1000).toFixed(1));
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const rec = { id: Date.now(), type: kind, seconds: elapsedSec, minutes: Number((elapsedSec / 60).toFixed(2)), time: hhmm, created_at: now.toISOString() };
+
+    if (kind === 'walk') {
+      rec.from_id = document.getElementById('walkFrom').value;
+      rec.to_id = document.getElementById('walkTo').value;
+      rec.direction = state.walkDir;
+      rec.period = state.walkPeak;
+      rec.label = `${nodeName(rec.from_id)} → ${nodeName(rec.to_id)} (${rec.direction}/${rec.period})`;
+    } else if (kind === 'elevator') {
+      rec.building_id = document.getElementById('elevBuilding').value;
+      rec.floor = Number(document.getElementById('elevFloor').value);
+      rec.period = state.elevPeak;
+      rec.label = `${nodeName(rec.building_id)} ${rec.floor}F 等梯 (${rec.period})`;
+    } else {
+      rec.poi_id = document.getElementById('queuePoi').value;
+      rec.label = `${nodeName(rec.poi_id)} 排队 (${hhmm})`;
+    }
+
+    state.records.unshift(rec);
+    saveRecords();
+    cancelTimer(kind);
+    showToast(`已保存：${elapsedSec}秒 (${rec.minutes}分)`);
+    renderAll();
+  }
+}
+
+function cancelTimer(kind) {
+  state.timers[kind] = null;
+  document.getElementById('clock-' + kind).textContent = '00:00.0';
+  const btn = document.getElementById('btn-' + kind);
+  btn.className = 'btn btn-start';
+  btn.textContent = kind === 'walk' ? '▶ 开始计时' : (kind === 'elevator' ? '▶ 按下电梯键' : '▶ 开始追踪队尾');
+  document.getElementById('cancel-' + kind).style.display = 'none';
+}
+
+function saveRecords() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+}
+
+function pickEdge(a, b) {
+  document.getElementById('walkFrom').value = a;
+  document.getElementById('walkTo').value = b;
+  showToast(`已填入：${nodeName(a)} ↔ ${nodeName(b)}`);
+}
+
+function delRecord(id) {
+  state.records = state.records.filter(r => r.id !== id);
+  saveRecords();
+  renderAll();
+}
+
+function clearAll() {
+  if (!state.records.length) return;
+  if (confirm('确定清空手机本地全部实测记录吗？')) {
+    state.records = [];
+    saveRecords();
+    renderAll();
+  }
+}
+
+function renderAll() {
+  const walkRecs = state.records.filter(r => r.type === 'walk');
+  const measuredEdges = new Set(walkRecs.map(r => [r.from_id, r.to_id].sort().join('|')));
+
+  document.getElementById('edgeChecklist').innerHTML = RECOMMENDED_EDGES.map(([a, b]) => {
+    const key = [a, b].sort().join('|');
+    const isDone = measuredEdges.has(key);
+    return `<div class="chip ${isDone ? 'done' : ''}" onclick="pickEdge('${a}','${b}')">${isDone ? '✓ ' : ''}${nodeName(a)}↔${nodeName(b)}</div>`;
+  }).join('');
+
+  document.getElementById('summaryText').textContent =
+    `已采集 ${state.records.length} 条 · 核心路段进度 ${measuredEdges.size}/${RECOMMENDED_EDGES.length} · 自动存本机`;
+  document.getElementById('logCountTitle').textContent = `已采集记录 (${state.records.length})`;
+
+  const listEl = document.getElementById('logList');
+  if (!state.records.length) {
+    listEl.innerHTML = '<div style="text-align:center;color:#94A3B8;padding:18px;font-size:13px">暂无记录，选好起终点按开始计时吧</div>';
+    return;
+  }
+  listEl.innerHTML = state.records.map(r => `
+    <div class="log-item">
+      <div>
+        <div style="font-weight:600">${r.label}</div>
+        <div style="color:#64748B;font-size:12px">${r.time} · <strong>${r.seconds}秒 (${r.minutes}分)</strong></div>
+      </div>
+      <span class="log-del" onclick="delRecord(${r.id})">删除</span>
+    </div>
+  `).join('');
+}
+
+function exportPayload() {
+  return JSON.stringify({ campus_code: 'SHAHE', exported_at: new Date().toISOString(), records: state.records }, null, 2);
+}
+
+function copyJson() {
+  if (!state.records.length) return showToast('还没有记录可复制');
+  navigator.clipboard.writeText(exportPayload()).then(() => showToast('已复制 JSON，可直接发微信/电脑')).catch(() => showToast('复制失败，请点导出JSON'));
+}
+
+function downloadJson() {
+  if (!state.records.length) return showToast('还没有记录可导出');
+  triggerDownload(exportPayload(), `bupt_shahe_field_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+}
+
+function downloadCsv() {
+  if (!state.records.length) return showToast('还没有记录可导出');
+  const header = '类型,描述,时间,秒数,分钟数,起点/楼宇/POI,终点,时段\n';
+  const rows = state.records.map(r => [
+    r.type, `"${r.label}"`, r.time, r.seconds, r.minutes,
+    r.from_id || r.building_id || r.poi_id || '', r.to_id || '', r.period || ''
+  ].join(',')).join('\n');
+  triggerDownload('\uFEFF' + header + rows, `bupt_shahe_field_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8');
+}
+
+function triggerDownload(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.style.display = 'none', 1800);
+}
+
+initSelects();
+</script>
+</body>
+</html>

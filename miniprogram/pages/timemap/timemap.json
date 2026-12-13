@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "校园时效地图"
+  "navigationBarTitleText": "时效地图",
+  "usingComponents": {
+    "season-deco": "/components/season-deco/season-deco"
+  }
 }

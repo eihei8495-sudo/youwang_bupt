@@ -80,11 +80,13 @@ class CampusGraph:
         t = hhmm_to_minutes(hhmm)
         return any(start <= t <= end for start, end in self.peak_windows)
 
-    def is_poi_open(self, node_id: str, hhmm: str) -> bool:
+    def is_poi_open(self, node_id: str, hhmm: str, needed_min: float = 0.0) -> bool:
+        """校验当前出发并在预计完成耗时 needed_min 后，POI 仍处于营业时间窗内"""
         node = self.nodes.get(node_id)
         if not node:
             return False
-        t = hhmm_to_minutes(hhmm)
+        t_start = hhmm_to_minutes(hhmm)
+        t_finish = t_start + max(0.0, float(needed_min))
         windows = []
         if "open_hours" in node and len(node["open_hours"]) == 2:
             windows.append(node["open_hours"])
@@ -92,7 +94,10 @@ class CampusGraph:
             windows.append(node["open_hours_2"])
         if not windows:
             return True
-        return any(hhmm_to_minutes(w[0]) <= t <= hhmm_to_minutes(w[1]) for w in windows)
+        return any(
+            hhmm_to_minutes(w[0]) <= t_start and t_finish <= hhmm_to_minutes(w[1])
+            for w in windows
+        )
 
     def plane_walk_min(self, node_a: str, node_b: str) -> float:
         if node_a == node_b:

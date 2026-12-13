@@ -1,12 +1,12 @@
 {
   "campus_code": "SHAHE",
   "campus_name": "北京邮电大学（沙河校区）",
-  "description": "初始路网与潮汐基线数据（可供前期开发与仿真；后期实地实测后可直接微调数值）",
+  "description": "依据 2026年10月沙河校区示意参考图(100m比例尺)标定，已排除在建/待建区域",
   "elevator_peak_windows": [
-    ["09:40", "10:15"],
-    ["11:45", "12:15"],
-    ["15:10", "15:40"],
-    ["17:15", "17:45"]
+    ["09:30", "09:55"],
+    ["12:05", "12:30"],
+    ["14:30", "14:55"],
+    ["17:15", "18:15"]
   ],
   "nodes": {
     "SHAHE_JIAOZONG_S": {
@@ -37,9 +37,23 @@
       "categories": ["CLASSROOM"],
       "tidal_wait_min": {}
     },
+    "SHAHE_GONGJIAO": {
+      "id": "SHAHE_GONGJIAO",
+      "name": "公共教学楼 (东/西区)",
+      "short_name": "公共教学楼",
+      "type": "BUILDING",
+      "parent_building": "SHAHE_GONGJIAO",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 2.0,
+      "elevator_wait_offpeak_min": 0.7,
+      "open_hours": ["07:00", "22:30"],
+      "categories": ["CLASSROOM"],
+      "tidal_wait_min": {}
+    },
     "SHAHE_ZHIHUI": {
       "id": "SHAHE_ZHIHUI",
-      "name": "智慧教学楼",
+      "name": "智慧教学楼 (S1)",
       "short_name": "智慧教学楼",
       "type": "BUILDING",
       "parent_building": "SHAHE_ZHIHUI",
@@ -49,6 +63,20 @@
       "elevator_wait_offpeak_min": 0.7,
       "open_hours": ["07:00", "22:30"],
       "categories": ["CLASSROOM"],
+      "tidal_wait_min": {}
+    },
+    "SHAHE_GONGCHENG": {
+      "id": "SHAHE_GONGCHENG",
+      "name": "工程实验楼 (S3)",
+      "short_name": "工程实验楼(S3)",
+      "type": "BUILDING",
+      "parent_building": "SHAHE_GONGCHENG",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 1.8,
+      "elevator_wait_offpeak_min": 0.6,
+      "open_hours": ["07:30", "22:00"],
+      "categories": ["CLASSROOM", "LAB"],
       "tidal_wait_min": {}
     },
     "SHAHE_LIBRARY": {
@@ -69,7 +97,7 @@
     },
     "SHAHE_DORM_YANBEI": {
       "id": "SHAHE_DORM_YANBEI",
-      "name": "雁北学生公寓",
+      "name": "学生公寓雁北园",
       "short_name": "雁北宿舍",
       "type": "BUILDING",
       "parent_building": "SHAHE_DORM_YANBEI",
@@ -83,7 +111,7 @@
     },
     "SHAHE_DORM_YANNAN": {
       "id": "SHAHE_DORM_YANNAN",
-      "name": "雁南学生公寓",
+      "name": "学生公寓雁南园",
       "short_name": "雁南宿舍",
       "type": "BUILDING",
       "parent_building": "SHAHE_DORM_YANNAN",
@@ -95,10 +123,24 @@
       "categories": ["DORM"],
       "tidal_wait_min": {}
     },
+    "SHAHE_DORM_YANXI": {
+      "id": "SHAHE_DORM_YANXI",
+      "name": "学生公寓雁西园",
+      "short_name": "雁西宿舍",
+      "type": "BUILDING",
+      "parent_building": "SHAHE_DORM_YANXI",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 1.8,
+      "elevator_wait_offpeak_min": 0.6,
+      "open_hours": ["00:00", "23:59"],
+      "categories": ["DORM"],
+      "tidal_wait_min": {}
+    },
     "SHAHE_CANTEEN": {
       "id": "SHAHE_CANTEEN",
-      "name": "沙河学生食堂",
-      "short_name": "学生食堂",
+      "name": "学生餐厅 / 教工风味餐厅",
+      "short_name": "学生餐厅",
       "type": "POI",
       "parent_building": "SHAHE_CANTEEN",
       "floor": 1,
@@ -126,7 +168,7 @@
         "default": 2.0,
         "11:50-12:40": 8.5,
         "17:20-18:40": 9.5,
-        "09:45-10:15": 2.5
+        "09:35-10:00": 2.5
       }
     },
     "SHAHE_PRINT_JZS_1F": {
@@ -142,8 +184,8 @@
       "tidal_wait_min": {
         "default": 1.2,
         "07:40-08:05": 4.0,
-        "09:45-10:10": 3.0,
-        "13:15-13:35": 3.5
+        "09:35-09:55": 3.0,
+        "12:45-13:05": 3.5
       }
     },
     "SHAHE_PRINT_LIB": {
@@ -158,13 +200,13 @@
       "categories": ["PRINT_SHOP"],
       "tidal_wait_min": {
         "default": 1.0,
-        "13:30-14:00": 2.5
+        "13:00-13:40": 2.5
       }
     },
     "SHAHE_ADMIN": {
       "id": "SHAHE_ADMIN",
-      "name": "沙河综合办公楼/学生事务中心",
-      "short_name": "学生事务中心",
+      "name": "综合办公楼 / 学生活动中心",
+      "short_name": "综合办公楼",
       "type": "POI",
       "parent_building": "SHAHE_ADMIN",
       "floor": 2,
@@ -190,7 +232,7 @@
       "categories": ["VENDING", "COFFEE"],
       "tidal_wait_min": {
         "default": 0.5,
-        "09:45-10:10": 1.5
+        "09:35-09:55": 1.5
       }
     },
     "SHAHE_COFFEE_ZH": {
@@ -206,29 +248,45 @@
       "tidal_wait_min": {
         "default": 2.0,
         "07:45-08:15": 6.0,
-        "13:10-13:45": 5.0
+        "12:45-13:20": 5.0
       }
     },
-    "SHAHE_MART": {
-      "id": "SHAHE_MART",
-      "name": "沙河校园超市",
-      "short_name": "校园超市",
+    "SHAHE_MART_DICHAO": {
+      "id": "SHAHE_MART_DICHAO",
+      "name": "地超（雁北1号楼）",
+      "short_name": "地超(雁北1号楼)",
       "type": "POI",
-      "parent_building": "SHAHE_MART",
+      "parent_building": "SHAHE_DORM_YANBEI",
       "floor": 1,
       "has_elevator": false,
       "open_hours": ["07:30", "22:30"],
       "categories": ["MART", "VENDING"],
       "tidal_wait_min": {
         "default": 1.5,
-        "11:55-12:35": 5.0,
-        "17:30-18:20": 4.5
+        "11:55-12:35": 4.5,
+        "17:30-18:20": 4.0
+      }
+    },
+    "SHAHE_MART_HAOLINJU": {
+      "id": "SHAHE_MART_HAOLINJU",
+      "name": "好邻居（雁西3号楼）",
+      "short_name": "好邻居(雁西3号楼)",
+      "type": "POI",
+      "parent_building": "SHAHE_DORM_YANXI",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["07:30", "23:00"],
+      "categories": ["MART", "VENDING"],
+      "tidal_wait_min": {
+        "default": 1.2,
+        "11:55-12:35": 3.5,
+        "17:30-18:20": 3.5
       }
     },
     "SHAHE_CLINIC": {
       "id": "SHAHE_CLINIC",
-      "name": "沙河校医院/医务室",
-      "short_name": "校医院",
+      "name": "沙河校医院/医务室(星塔旁)",
+      "short_name": "医务室",
       "type": "POI",
       "parent_building": "SHAHE_CLINIC",
       "floor": 1,
@@ -241,8 +299,8 @@
     },
     "SHAHE_GARDEN": {
       "id": "SHAHE_GARDEN",
-      "name": "沙河中心绿地与操场步道",
-      "short_name": "中心绿地",
+      "name": "中心人工湖与绿地步道",
+      "short_name": "中心人工湖",
       "type": "POI",
       "parent_building": "SHAHE_GARDEN",
       "floor": 1,
@@ -257,102 +315,150 @@
   "walk_matrix_min": {
     "SHAHE_JIAOZONG_S": {
       "SHAHE_JIAOZONG_S": 0.0,
-      "SHAHE_JIAOZONG_N": 2.0,
-      "SHAHE_ZHIHUI": 4.5,
-      "SHAHE_LIBRARY": 3.5,
-      "SHAHE_DORM_YANBEI": 7.5,
-      "SHAHE_DORM_YANNAN": 8.0,
-      "SHAHE_CANTEEN": 5.5,
-      "SHAHE_EXPRESS": 6.5,
-      "SHAHE_ADMIN": 4.0,
-      "SHAHE_MART": 5.5,
-      "SHAHE_CLINIC": 7.0,
-      "SHAHE_GARDEN": 2.5
+      "SHAHE_JIAOZONG_N": 1.2,
+      "SHAHE_GONGJIAO": 2.0,
+      "SHAHE_ZHIHUI": 2.2,
+      "SHAHE_GONGCHENG": 2.0,
+      "SHAHE_LIBRARY": 2.8,
+      "SHAHE_DORM_YANBEI": 5.5,
+      "SHAHE_DORM_YANNAN": 4.5,
+      "SHAHE_DORM_YANXI": 6.2,
+      "SHAHE_CANTEEN": 3.5,
+      "SHAHE_EXPRESS": 4.8,
+      "SHAHE_ADMIN": 3.8,
+      "SHAHE_MART": 4.5,
+      "SHAHE_CLINIC": 4.8,
+      "SHAHE_GARDEN": 1.2
     },
     "SHAHE_JIAOZONG_N": {
       "SHAHE_JIAOZONG_N": 0.0,
-      "SHAHE_ZHIHUI": 4.0,
+      "SHAHE_GONGJIAO": 2.0,
+      "SHAHE_ZHIHUI": 1.8,
+      "SHAHE_GONGCHENG": 2.8,
+      "SHAHE_LIBRARY": 2.0,
+      "SHAHE_DORM_YANBEI": 4.8,
+      "SHAHE_DORM_YANNAN": 4.2,
+      "SHAHE_DORM_YANXI": 6.5,
+      "SHAHE_CANTEEN": 4.2,
+      "SHAHE_EXPRESS": 4.5,
+      "SHAHE_ADMIN": 3.2,
+      "SHAHE_MART": 4.0,
+      "SHAHE_CLINIC": 4.2,
+      "SHAHE_GARDEN": 2.0
+    },
+    "SHAHE_GONGJIAO": {
+      "SHAHE_GONGJIAO": 0.0,
+      "SHAHE_ZHIHUI": 3.5,
+      "SHAHE_GONGCHENG": 3.8,
       "SHAHE_LIBRARY": 3.0,
-      "SHAHE_DORM_YANBEI": 6.5,
-      "SHAHE_DORM_YANNAN": 8.5,
-      "SHAHE_CANTEEN": 5.0,
-      "SHAHE_EXPRESS": 6.0,
-      "SHAHE_ADMIN": 4.5,
-      "SHAHE_MART": 5.0,
-      "SHAHE_CLINIC": 6.5,
-      "SHAHE_GARDEN": 2.5
+      "SHAHE_DORM_YANBEI": 3.8,
+      "SHAHE_DORM_YANNAN": 2.5,
+      "SHAHE_DORM_YANXI": 4.5,
+      "SHAHE_CANTEEN": 2.0,
+      "SHAHE_EXPRESS": 3.0,
+      "SHAHE_ADMIN": 2.5,
+      "SHAHE_MART": 3.2,
+      "SHAHE_CLINIC": 3.8,
+      "SHAHE_GARDEN": 1.5
     },
     "SHAHE_ZHIHUI": {
       "SHAHE_ZHIHUI": 0.0,
-      "SHAHE_LIBRARY": 4.0,
-      "SHAHE_DORM_YANBEI": 5.5,
-      "SHAHE_DORM_YANNAN": 6.5,
-      "SHAHE_CANTEEN": 4.5,
-      "SHAHE_EXPRESS": 5.0,
-      "SHAHE_ADMIN": 5.0,
-      "SHAHE_MART": 4.5,
+      "SHAHE_GONGCHENG": 2.2,
+      "SHAHE_LIBRARY": 2.5,
+      "SHAHE_DORM_YANBEI": 6.0,
+      "SHAHE_DORM_YANNAN": 5.5,
+      "SHAHE_DORM_YANXI": 7.5,
+      "SHAHE_CANTEEN": 5.2,
+      "SHAHE_EXPRESS": 5.8,
+      "SHAHE_ADMIN": 4.5,
+      "SHAHE_MART": 5.2,
+      "SHAHE_CLINIC": 5.2,
+      "SHAHE_GARDEN": 2.5
+    },
+    "SHAHE_GONGCHENG": {
+      "SHAHE_GONGCHENG": 0.0,
+      "SHAHE_LIBRARY": 3.8,
+      "SHAHE_DORM_YANBEI": 6.8,
+      "SHAHE_DORM_YANNAN": 5.5,
+      "SHAHE_DORM_YANXI": 7.2,
+      "SHAHE_CANTEEN": 4.8,
+      "SHAHE_EXPRESS": 5.8,
+      "SHAHE_ADMIN": 5.2,
+      "SHAHE_MART": 5.8,
       "SHAHE_CLINIC": 6.0,
-      "SHAHE_GARDEN": 3.0
+      "SHAHE_GARDEN": 2.2
     },
     "SHAHE_LIBRARY": {
       "SHAHE_LIBRARY": 0.0,
-      "SHAHE_DORM_YANBEI": 6.0,
-      "SHAHE_DORM_YANNAN": 7.0,
-      "SHAHE_CANTEEN": 4.0,
-      "SHAHE_EXPRESS": 5.5,
-      "SHAHE_ADMIN": 3.5,
-      "SHAHE_MART": 4.0,
-      "SHAHE_CLINIC": 5.5,
-      "SHAHE_GARDEN": 2.0
+      "SHAHE_DORM_YANBEI": 4.2,
+      "SHAHE_DORM_YANNAN": 4.8,
+      "SHAHE_DORM_YANXI": 6.8,
+      "SHAHE_CANTEEN": 4.8,
+      "SHAHE_EXPRESS": 4.8,
+      "SHAHE_ADMIN": 2.2,
+      "SHAHE_MART": 3.2,
+      "SHAHE_CLINIC": 2.8,
+      "SHAHE_GARDEN": 3.2
     },
     "SHAHE_DORM_YANBEI": {
       "SHAHE_DORM_YANBEI": 0.0,
-      "SHAHE_DORM_YANNAN": 5.0,
-      "SHAHE_CANTEEN": 3.5,
+      "SHAHE_DORM_YANNAN": 3.2,
+      "SHAHE_DORM_YANXI": 4.8,
+      "SHAHE_CANTEEN": 4.5,
       "SHAHE_EXPRESS": 2.5,
-      "SHAHE_ADMIN": 7.0,
-      "SHAHE_MART": 2.5,
-      "SHAHE_CLINIC": 4.0,
-      "SHAHE_GARDEN": 5.0
+      "SHAHE_ADMIN": 2.2,
+      "SHAHE_MART": 1.5,
+      "SHAHE_CLINIC": 2.0,
+      "SHAHE_GARDEN": 4.8
     },
     "SHAHE_DORM_YANNAN": {
       "SHAHE_DORM_YANNAN": 0.0,
-      "SHAHE_CANTEEN": 4.0,
-      "SHAHE_EXPRESS": 3.5,
-      "SHAHE_ADMIN": 7.5,
-      "SHAHE_MART": 3.5,
+      "SHAHE_DORM_YANXI": 2.0,
+      "SHAHE_CANTEEN": 1.8,
+      "SHAHE_EXPRESS": 1.8,
+      "SHAHE_ADMIN": 3.8,
+      "SHAHE_MART": 2.8,
       "SHAHE_CLINIC": 4.5,
-      "SHAHE_GARDEN": 5.5
+      "SHAHE_GARDEN": 3.2
+    },
+    "SHAHE_DORM_YANXI": {
+      "SHAHE_DORM_YANXI": 0.0,
+      "SHAHE_CANTEEN": 3.8,
+      "SHAHE_EXPRESS": 3.2,
+      "SHAHE_ADMIN": 5.8,
+      "SHAHE_MART": 4.5,
+      "SHAHE_CLINIC": 6.2,
+      "SHAHE_GARDEN": 5.0
     },
     "SHAHE_CANTEEN": {
       "SHAHE_CANTEEN": 0.0,
-      "SHAHE_EXPRESS": 2.5,
-      "SHAHE_ADMIN": 5.5,
-      "SHAHE_MART": 1.5,
-      "SHAHE_CLINIC": 4.0,
-      "SHAHE_GARDEN": 3.5
+      "SHAHE_EXPRESS": 2.2,
+      "SHAHE_ADMIN": 4.2,
+      "SHAHE_MART": 3.5,
+      "SHAHE_CLINIC": 5.0,
+      "SHAHE_GARDEN": 2.2
     },
     "SHAHE_EXPRESS": {
       "SHAHE_EXPRESS": 0.0,
-      "SHAHE_ADMIN": 6.5,
-      "SHAHE_MART": 2.0,
-      "SHAHE_CLINIC": 3.5,
-      "SHAHE_GARDEN": 4.5
+      "SHAHE_ADMIN": 3.2,
+      "SHAHE_MART": 2.2,
+      "SHAHE_CLINIC": 4.0,
+      "SHAHE_GARDEN": 3.8
     },
     "SHAHE_ADMIN": {
       "SHAHE_ADMIN": 0.0,
-      "SHAHE_MART": 5.5,
-      "SHAHE_CLINIC": 6.5,
-      "SHAHE_GARDEN": 3.0
+      "SHAHE_MART": 1.2,
+      "SHAHE_CLINIC": 1.2,
+      "SHAHE_GARDEN": 3.8
     },
     "SHAHE_MART": {
       "SHAHE_MART": 0.0,
-      "SHAHE_CLINIC": 3.5,
-      "SHAHE_GARDEN": 3.5
+      "SHAHE_CLINIC": 1.8,
+      "SHAHE_GARDEN": 4.2
     },
     "SHAHE_CLINIC": {
       "SHAHE_CLINIC": 0.0,
-      "SHAHE_GARDEN": 5.0
+      "SHAHE_GARDEN": 4.8
     },
     "SHAHE_GARDEN": {
       "SHAHE_GARDEN": 0.0

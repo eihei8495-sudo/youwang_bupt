@@ -127,7 +127,7 @@ view, text, scroll-view, input, textarea, button {
 }
 
 .page-wrap {
-  padding: 24rpx 28rpx 56rpx;
+  padding: 20rpx 26rpx calc(128rpx + env(safe-area-inset-bottom));
 }
 
 .card {

@@ -177,78 +177,173 @@ async def parse_task_async(raw_text: str) -> dict:
         return fallback
 
 
+def _merge_busy_intervals(day_slots: list[dict]) -> list[dict]:
+    """
+    区间合并（Merge Intervals）：
+    将同一天有时间重叠/嵌套的课程合并为连续忙碌块，
+    离开楼宇与楼层锁定为【最晚结束】那门课的教室，彻底杜绝虚假空档。
+    """
+    if not day_slots:
+        return []
+    ordered = sorted(day_slots, key=lambda s: (hhmm_to_minutes(s["start_time"]), hhmm_to_minutes(s["end_time"])))
+    merged: list[dict] = [dict(ordered[0])]
+
+    for cur in ordered[1:]:
+        prev = merged[-1]
+        prev_end = hhmm_to_minutes(prev["end_time"])
+        cur_start = hhmm_to_minutes(cur["start_time"])
+        cur_end = hhmm_to_minutes(cur["end_time"])
+        if cur_start <= prev_end:
+            # 发生重叠/嵌套：合并区间，以最晚下课的课程作为离开节点
+            if cur_end > prev_end:
+                prev["end_time"] = cur["end_time"]
+                prev["building_node_id"] = cur["building_node_id"]
+                prev["floor"] = cur.get("floor", 1)
+                prev["course_name"] = cur["course_name"]
+            if cur.get("course_intensity") == "HIGH":
+                prev["course_intensity"] = "HIGH"
+        else:
+            merged.append(dict(cur))
+    return merged
+
+
+def detect_schedule_conflicts(slots: list[dict], graph: CampusGraph) -> list[dict]:
+    """检测同一天时间有重叠的冲突课程簇（如补修/免听冲突），供用户一键选定实际要上的课"""
+    conflicts: list[dict] = []
+    by_day: dict[int, list[dict]] = {}
+    for s in slots:
+        by_day.setdefault(int(s.get("weekday", 1)), []).append(s)
+
+    day_names = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+    for wd in sorted(by_day.keys()):
+        ordered = sorted(by_day[wd], key=lambda s: (hhmm_to_minutes(s["start_time"]), hhmm_to_minutes(s["end_time"])))
+        cluster: list[dict] = []
+        cluster_end = -1
+
+        for s in ordered:
+            st = hhmm_to_minutes(s["start_time"])
+            et = hhmm_to_minutes(s["end_time"])
+            if not cluster:
+                cluster = [s]
+                cluster_end = et
+            elif st < cluster_end:
+                cluster.append(s)
+                cluster_end = max(cluster_end, et)
+            else:
+                if len(cluster) > 1:
+                    conflicts.append(_format_conflict_cluster(wd, day_names[wd], cluster, graph))
+                cluster = [s]
+                cluster_end = et
+        if len(cluster) > 1:
+            conflicts.append(_format_conflict_cluster(wd, day_names[wd], cluster, graph))
+    return conflicts
+
+
+def _format_conflict_cluster(wd: int, day_label: str, cluster: list[dict], graph: CampusGraph) -> dict:
+    start_min = min(hhmm_to_minutes(c["start_time"]) for c in cluster)
+    end_max = max(hhmm_to_minutes(c["end_time"]) for c in cluster)
+    time_range = f"{start_min // 60:02d}:{start_min % 60:02d}-{end_max // 60:02d}:{end_max % 60:02d}"
+    return {
+        "conflict_id": f"conf_{wd}_{start_min}",
+        "weekday": wd,
+        "day_label": day_label,
+        "time_range": time_range,
+        "courses": [
+            {
+                "slot_id": c.get("id"),
+                "course_name": c["course_name"],
+                "start_time": c["start_time"],
+                "end_time": c["end_time"],
+                "building_node_id": c["building_node_id"],
+                "building_name": graph.get_node_name(c["building_node_id"]),
+                "floor": int(c.get("floor", 1)),
+            }
+            for c in cluster
+        ],
+    }
+
+
 def extract_daily_gaps(
     slots: list[dict],
     graph: CampusGraph,
     default_dorm_node: str,
 ) -> list[dict]:
-    """根据某日课表自动识别 10-75 分钟的黄金碎片空档，并推断默认脑力电量状态"""
+    """按星期分别进行忙碌区间合并，再自动识别 10-75 分钟的黄金碎片空档"""
     if not slots:
         return []
-    ordered = sorted(slots, key=lambda s: hhmm_to_minutes(s["start_time"]))
+    by_day: dict[int, list[dict]] = {}
+    for s in slots:
+        by_day.setdefault(int(s.get("weekday", 1)), []).append(s)
+
+    day_names = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日"]
     gaps: list[dict] = []
 
-    for idx in range(len(ordered) - 1):
-        cur = ordered[idx]
-        nxt = ordered[idx + 1]
-        t_start = hhmm_to_minutes(cur["end_time"])
-        t_end = hhmm_to_minutes(nxt["start_time"])
-        gap_min = t_end - t_start
-        if 10 <= gap_min <= 75:
-            energy = "RECOVERY" if cur.get("course_intensity") == "HIGH" and gap_min <= 25 else "ERRAND"
-            gaps.append(
-                {
-                    "gap_id": f"gap_{idx+1}",
-                    "label": f"{cur['course_name']}下课 → {nxt['course_name']}",
-                    "start_time": cur["end_time"],
-                    "end_time": nxt["start_time"],
-                    "gap_minutes": gap_min,
-                    "start_node_id": cur["building_node_id"],
-                    "start_node_name": graph.get_node_name(cur["building_node_id"]),
-                    "start_floor": int(cur.get("floor", 1)),
-                    "end_node_id": nxt["building_node_id"],
-                    "end_node_name": graph.get_node_name(nxt["building_node_id"]),
-                    "end_floor": int(nxt.get("floor", 1)),
-                    "suggested_energy_mode": energy,
-                }
-            )
-        elif gap_min > 75:
-            # 午休/晚饭前的 25 分钟黄金错峰窗口（如 11:50 下课到 12:15 食堂/回寝）
-            canteen_nodes = graph.list_pois_by_category("CANTEEN")
-            target_node = canteen_nodes[0]["id"] if canteen_nodes else default_dorm_node
-            end_str = f"{(t_start + 25) // 60:02d}:{(t_start + 25) % 60:02d}"
-            gaps.append(
-                {
-                    "gap_id": f"gap_meal_{idx+1}",
-                    "label": f"{cur['course_name']}下课 → 饭前错峰空档",
-                    "start_time": cur["end_time"],
-                    "end_time": end_str,
-                    "gap_minutes": 25,
-                    "start_node_id": cur["building_node_id"],
-                    "start_node_name": graph.get_node_name(cur["building_node_id"]),
-                    "start_floor": int(cur.get("floor", 1)),
-                    "end_node_id": target_node,
-                    "end_node_name": graph.get_node_name(target_node),
-                    "end_floor": 1,
-                    "suggested_energy_mode": "ERRAND",
-                }
-            )
+    for wd in sorted(by_day.keys()):
+        ordered = _merge_busy_intervals(by_day[wd])
+        for idx in range(len(ordered) - 1):
+            cur = ordered[idx]
+            nxt = ordered[idx + 1]
+            t_start = hhmm_to_minutes(cur["end_time"])
+            t_end = hhmm_to_minutes(nxt["start_time"])
+            gap_min = t_end - t_start
+            prefix = f"{day_names[wd]} " if len(by_day) > 1 else ""
+            if 10 <= gap_min <= 75:
+                energy = "RECOVERY" if cur.get("course_intensity") == "HIGH" and gap_min <= 25 else "ERRAND"
+                gaps.append(
+                    {
+                        "gap_id": f"gap_{wd}_{idx+1}",
+                        "label": f"{prefix}{cur['course_name']}下课 → {nxt['course_name']}",
+                        "start_time": cur["end_time"],
+                        "end_time": nxt["start_time"],
+                        "gap_minutes": gap_min,
+                        "start_node_id": cur["building_node_id"],
+                        "start_node_name": graph.get_node_name(cur["building_node_id"]),
+                        "start_floor": int(cur.get("floor", 1)),
+                        "end_node_id": nxt["building_node_id"],
+                        "end_node_name": graph.get_node_name(nxt["building_node_id"]),
+                        "end_floor": int(nxt.get("floor", 1)),
+                        "suggested_energy_mode": energy,
+                    }
+                )
+            elif gap_min > 75:
+                canteen_nodes = graph.list_pois_by_category("CANTEEN")
+                target_node = canteen_nodes[0]["id"] if canteen_nodes else default_dorm_node
+                end_str = f"{(t_start + 25) // 60:02d}:{(t_start + 25) % 60:02d}"
+                gaps.append(
+                    {
+                        "gap_id": f"gap_meal_{wd}_{idx+1}",
+                        "label": f"{prefix}{cur['course_name']}下课 → 饭前错峰空档",
+                        "start_time": cur["end_time"],
+                        "end_time": end_str,
+                        "gap_minutes": 25,
+                        "start_node_id": cur["building_node_id"],
+                        "start_node_name": graph.get_node_name(cur["building_node_id"]),
+                        "start_floor": int(cur.get("floor", 1)),
+                        "end_node_id": target_node,
+                        "end_node_name": graph.get_node_name(target_node),
+                        "end_floor": 1,
+                        "suggested_energy_mode": "ERRAND",
+                    }
+                )
     return gaps
 
 
 def _match_bupt_building_and_floor(room_str: str, campus_code: str) -> tuple[str, int]:
-    """从教室编号或地点文本中智能提取北邮楼宇 ID 与楼层（如 S-402 -> 教综S楼 4F）"""
-    text = (room_str or "").upper()
+    """从教室编号或地点文本中智能提取北邮楼宇 ID 与楼层（兼容 WakeUp 真实格式如 教学实验综合楼-N201、智慧教学楼-502、工程实验楼-123、s3 411）"""
+    text = (room_str or "").strip().upper()
     floor = 1
-    m_floor = re.search(r"(\d)\d{2}", text)
+    m_floor = re.search(r"[A-Z\- ](\d)\d{2}\b|\b(\d)\d{2}\b", text)
     if m_floor:
-        floor = max(1, min(12, int(m_floor.group(1))))
+        digit = m_floor.group(1) or m_floor.group(2)
+        floor = max(1, min(12, int(digit)))
     else:
         m_f = re.search(r"(\d{1,2})\s*[F层楼]", text)
         if m_f:
             floor = max(1, min(12, int(m_f.group(1))))
 
     if campus_code == "BENBU":
+        if "未来" in text:
+            return "BENBU_WEILAI", floor
         if "教三" in text or "J3" in text or text.startswith("3-"):
             return "BENBU_JIAO3", floor
         if "教四" in text or "J4" in text or text.startswith("4-"):
@@ -259,18 +354,110 @@ def _match_bupt_building_and_floor(room_str: str, campus_code: str) -> tuple[str
             return "BENBU_LIBRARY", floor
         return "BENBU_JIAO3", floor
 
-    if "教综N" in text or "N楼" in text or text.startswith("N-") or text.startswith("N"):
-        return "SHAHE_JIAOZONG_N", floor
+    if "公共教学" in text or "公教" in text:
+        return "SHAHE_GONGJIAO", floor
+    if "工程实验" in text or re.search(r"\bS3\b|实验楼\s*S3", text):
+        return "SHAHE_GONGCHENG", floor
+    if "雁西" in text:
+        return "SHAHE_DORM_YANXI", floor
     if "智慧" in text or "ZH" in text:
         return "SHAHE_ZHIHUI", floor
     if "图书" in text:
         return "SHAHE_LIBRARY", floor
+    if "N" in text and ("综合" in text or "教综" in text or re.search(r"-N\d|^N[- ]?\d", text)):
+        return "SHAHE_JIAOZONG_N", floor
+    if "S" in text and ("综合" in text or "教综" in text or re.search(r"-S\d|^S[- ]?\d", text)):
+        return "SHAHE_JIAOZONG_S", floor
     return "SHAHE_JIAOZONG_S", floor
 
 
+def parse_wakeup_ics(ics_text: str, campus_code: str = "SHAHE", ref_date: Optional[datetime] = None) -> list[dict]:
+    """原生解析 WakeUp 课程表导出的 .ics 文件（自动识别星期、起止时间、楼宇楼层并过滤已结课课程）"""
+    ref_date = ref_date or datetime.now()
+    # 展开 RFC 5545 折行
+    unfolded = re.sub(r"\r?\n[ \t]", "", ics_text)
+    events = re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", unfolded, flags=re.DOTALL)
+
+    active_slots: list[dict] = []
+    all_slots: list[dict] = []
+    seen_keys: set[tuple] = set()
+
+    for block in events:
+        # 去掉嵌套的 VALARM 块，避免误读其中的 DESCRIPTION
+        clean_block = re.sub(r"BEGIN:VALARM.*?END:VALARM", "", block, flags=re.DOTALL)
+
+        m_sum = re.search(r"^SUMMARY(?:;[^:]*)?:(.*)$", clean_block, flags=re.MULTILINE)
+        m_start = re.search(r"^DTSTART(?:;[^:]*)?:(\d{8})T(\d{4})\d{2}", clean_block, flags=re.MULTILINE)
+        m_end = re.search(r"^DTEND(?:;[^:]*)?:(\d{8})T(\d{4})\d{2}", clean_block, flags=re.MULTILINE)
+        m_loc = re.search(r"^LOCATION(?:;[^:]*)?:(.*)$", clean_block, flags=re.MULTILINE)
+        m_rrule = re.search(r"^RRULE:(.*)$", clean_block, flags=re.MULTILINE)
+
+        if not (m_sum and m_start and m_end):
+            continue
+
+        course_name = m_sum.group(1).strip()
+        start_date_str, start_hm = m_start.group(1), m_start.group(2)
+        _, end_hm = m_end.group(1), m_end.group(2)
+
+        dt_start = datetime.strptime(start_date_str, "%Y%m%d")
+        weekday = dt_start.isoweekday()
+        start_time = f"{start_hm[:2]}:{start_hm[2:]}"
+        end_time = f"{end_hm[:2]}:{end_hm[2:]}"
+
+        location_raw = m_loc.group(1).strip() if m_loc else ""
+        b_id, fl = _match_bupt_building_and_floor(location_raw, campus_code)
+
+        # 检查 RRULE 中的 UNTIL、未开课日期及单双周 INTERVAL 奇偶匹配
+        is_active_this_week = True
+        week_monday = ref_date.date() - timedelta(days=ref_date.isoweekday() - 1)
+        this_week_day = week_monday + timedelta(days=weekday - 1)
+
+        if dt_start.date() > this_week_day:
+            is_active_this_week = False
+
+        if m_rrule:
+            rrule_str = m_rrule.group(1)
+            m_until = re.search(r"UNTIL=(\d{8})", rrule_str)
+            if m_until:
+                until_dt = datetime.strptime(m_until.group(1), "%Y%m%d")
+                if until_dt.date() < this_week_day:
+                    is_active_this_week = False
+            m_interval = re.search(r"INTERVAL=(\d+)", rrule_str)
+            if m_interval and is_active_this_week:
+                interval = max(1, int(m_interval.group(1)))
+                weeks_diff = (this_week_day - dt_start.date()).days // 7
+                if weeks_diff % interval != 0:
+                    is_active_this_week = False
+        else:
+            # 无 RRULE 的一次性补课/调课：仅在其发生的当周有效，避免过期永久滞留
+            if dt_start.date() != this_week_day:
+                is_active_this_week = False
+
+        slot = {
+            "weekday": weekday,
+            "course_name": course_name,
+            "start_time": start_time,
+            "end_time": end_time,
+            "building_node_id": b_id,
+            "floor": fl,
+            "course_intensity": "HIGH" if any(k in course_name for k in ["高数", "线代", "物理", "数据结构", "算法", "概率", "离散", "数字逻辑", "系统基础", "程序设计"]) else "NORMAL",
+        }
+        all_slots.append(slot)
+        if is_active_this_week:
+            key = (weekday, start_time, end_time, course_name)
+            if key not in seen_keys:
+                seen_keys.add(key)
+                active_slots.append(slot)
+
+    # 若当前正好在寒暑假导致全部课程 UNTIL 都已过期，则兜底保留去重后的全部课程
+    return active_slots if active_slots else all_slots
+
+
 def parse_schedule_text(raw_text: str, campus_code: str = "SHAHE") -> list[dict]:
-    """支持 WakeUp 导出 JSON 或逐行中文课表（例：周一 08:00-09:45 高等数学 教综S-402）解析"""
+    """支持 WakeUp 导出 .ics 日历文件、JSON 或逐行中文课表（例：周一 08:00-09:45 高等数学 教综S-402）解析"""
     text = raw_text.strip()
+    if "BEGIN:VCALENDAR" in text or "BEGIN:VEVENT" in text:
+        return parse_wakeup_ics(text, campus_code)
     slots: list[dict] = []
 
     # 1. 尝试 JSON 格式（兼容 WakeUp 导出数组或自定义 JSON）
@@ -370,10 +557,24 @@ def detect_live_gap_status(
                     "active_gap": matched,
                 }
 
-    # 3. 非上课时间或周末：自由碎片时段模式
-    fallback_gaps = extract_daily_gaps(all_slots, graph, default_dorm_node)
+    # 3. 非上课时间或周末：自由碎片时段模式，默认定位到用户设定的常驻位置（宿舍/图书馆）
+    home_id = default_dorm_node or ("BENBU_DORM" if graph.campus_code == "BENBU" else "SHAHE_DORM_YANBEI")
+    home_name = graph.get_node_name(home_id)
     return {
         "mode": "FREE_TIME",
-        "headline": "🌙 自由碎片模式 · 可随时点选时长与当前位置",
-        "active_gap": fallback_gaps[0] if fallback_gaps else None,
+        "headline": f"🌙 自由碎片模式 · 默认在{home_name}",
+        "active_gap": {
+            "gap_id": "free_home",
+            "label": f"自由时段 · 从{home_name}出发",
+            "start_time": now_dt.strftime("%H:%M"),
+            "end_time": (now_dt + timedelta(minutes=25)).strftime("%H:%M"),
+            "gap_minutes": 25,
+            "start_node_id": home_id,
+            "start_node_name": home_name,
+            "start_floor": 1,
+            "end_node_id": home_id,
+            "end_node_name": home_name,
+            "end_floor": 1,
+            "suggested_energy_mode": "ERRAND",
+        },
     }

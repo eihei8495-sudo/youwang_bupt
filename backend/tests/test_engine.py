@@ -210,3 +210,32 @@ def test_fastapi_end_to_end_flow():
         r_stats = client.get(f"/api/v1/users/{uid}/stats")
         assert r_stats.status_code == 200
         assert "reclaimed_minutes" in r_stats.json()
+
+
+def test_qa_closing_window_and_onetime_ics():
+    """QA 回归：验证 POI 临近闭馆(11:26 去 11:30 午休的综合办公楼)会被拒绝，且过期无 RRULE 课程被过滤"""
+    from app.services.llm_parser import parse_wakeup_ics
+
+    graph = campus_registry.get("SHAHE")
+    assert graph.is_poi_open("SHAHE_ADMIN", "11:26", needed_min=0) is True
+    assert graph.is_poi_open("SHAHE_ADMIN", "11:26", needed_min=8.0) is False
+
+    sample_ics = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+SUMMARY:两周前的一次性补课
+DTSTART;TZID=Asia/Shanghai:20261101T080000
+DTEND;TZID=Asia/Shanghai:20261101T093500
+LOCATION:智慧教学楼-502
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:本周正常在读课程
+DTSTART;TZID=Asia/Shanghai:20260914T080000
+DTEND;TZID=Asia/Shanghai:20260914T093500
+RRULE:FREQ=WEEKLY;UNTIL=20270110T160000Z;INTERVAL=1
+LOCATION:教学实验综合楼-N201
+END:VEVENT
+END:VCALENDAR"""
+    slots = parse_wakeup_ics(sample_ics, "SHAHE", ref_date=datetime(2026, 12, 13, 12, 0))
+    names = [s["course_name"] for s in slots]
+    assert "本周正常在读课程" in names
+    assert "两周前的一次性补课" not in names

@@ -7,7 +7,7 @@ import json
 import secrets
 import uuid
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
@@ -28,6 +28,7 @@ from .schemas import (
     ExecutionStartRequest,
     RecommendRequest,
     RecommendResponse,
+    ResolveConflictRequest,
     ScheduleImportRequest,
     ScheduleTextImportRequest,
     TelemetryBatchRequest,
@@ -38,6 +39,7 @@ from .schemas import (
 from .services.ical_service import build_ics_calendar
 from .services.llm_parser import (
     detect_live_gap_status,
+    detect_schedule_conflicts,
     extract_daily_gaps,
     parse_schedule_text,
     parse_task_async,
@@ -238,9 +240,28 @@ def import_schedule_text(req: ScheduleTextImportRequest):
                     s["course_intensity"],
                 ),
             )
+        saved_rows = conn.execute(
+            "SELECT * FROM schedule_slots WHERE user_id = ? ORDER BY weekday, start_time",
+            (req.user_id,),
+        ).fetchall()
+        saved_slots = [dict(r) for r in saved_rows]
         graph = campus_registry.get(req.campus_code)
-        gaps = extract_daily_gaps(parsed_slots, graph, user["default_dorm_node"])
-        return {"imported_count": len(parsed_slots), "daily_gaps": gaps}
+        gaps = extract_daily_gaps(saved_slots, graph, user["default_dorm_node"])
+        conflicts = detect_schedule_conflicts(saved_slots, graph)
+        return {"imported_count": len(saved_slots), "daily_gaps": gaps, "conflicts": conflicts}
+
+
+@app.post("/api/v1/schedule/resolve-conflict")
+def resolve_schedule_conflict(req: ResolveConflictRequest):
+    """消解补修/免听课程冲突：保留用户实际去上的那门课，移除冲突的免听/不去课程"""
+    with db_session() as conn:
+        for sid in req.drop_slot_ids:
+            if sid != req.keep_slot_id:
+                conn.execute(
+                    "DELETE FROM schedule_slots WHERE id = ? AND user_id = ?",
+                    (sid, req.user_id),
+                )
+    return {"status": "resolved", "kept_slot_id": req.keep_slot_id, "dropped_count": len(req.drop_slot_ids)}
 
 
 @app.post("/api/v1/schedule/import")
@@ -298,11 +319,13 @@ def get_schedule_gaps(user_id: str, weekday: Optional[int] = Query(default=None,
         slots = [dict(r) for r in rows]
         graph = campus_registry.get(user["campus_code"])
         gaps = extract_daily_gaps(slots, graph, user["default_dorm_node"])
+        conflicts = detect_schedule_conflicts(slots, graph)
         live_status = detect_live_gap_status(slots, graph, user["default_dorm_node"])
         return {
             "campus_code": user["campus_code"],
             "slots": slots,
             "gaps": gaps,
+            "conflicts": conflicts,
             "live_status": live_status,
         }
 
@@ -534,9 +557,13 @@ def finish_execution(req: ExecutionFinishRequest):
                 continue
             if req.outcome == "COMPLETED":
                 if row["is_recurring"]:
+                    # 循环任务当日进入冷却期（次日 00:00 自动恢复），避免同一天反复刷屏审美疲劳
+                    tomorrow_start = (datetime.now() + timedelta(days=1)).replace(
+                        hour=0, minute=0, second=0, microsecond=0
+                    ).isoformat(timespec="seconds")
                     conn.execute(
-                        "UPDATE user_tasks SET remaining_min = est_duration_min, status = 'ACTIVE' WHERE task_id = ?",
-                        (tid,),
+                        "UPDATE user_tasks SET remaining_min = est_duration_min, status = 'ACTIVE', cooldown_until = ? WHERE task_id = ?",
+                        (tomorrow_start, tid),
                     )
                 else:
                     conn.execute("UPDATE user_tasks SET status = 'DONE' WHERE task_id = ?", (tid,))

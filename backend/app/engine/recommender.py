@@ -123,6 +123,13 @@ def compute_recommendations(
             continue
         if task.get("task_id") in excluded_set:
             continue
+        cd_until = task.get("cooldown_until")
+        if cd_until:
+            try:
+                if datetime.fromisoformat(cd_until) > now_dt:
+                    continue
+            except ValueError:
+                pass
 
         poi_cat = task.get("poi_category")
         target_poi = task.get("target_poi_id")
@@ -166,6 +173,14 @@ def compute_recommendations(
                 if avail_work < est_dur:
                     continue
                 assigned_work = round(est_dur, 1)
+
+            # 闭馆终点校验：确保赶到并办完任务时 POI 尚未午休/关门
+            if poi_id:
+                leg1_min = graph.direct_travel_min(
+                    req.start_node_id, req.start_floor, poi_id, int(poi_node.get("floor", 1)) if poi_node else 1, hhmm, speed
+                )
+                if not graph.is_poi_open(poi_id, hhmm, needed_min=leg1_min + wait_min + assigned_work):
+                    continue
 
             # 四维归一化打分
             delta_t = detour_min + wait_min

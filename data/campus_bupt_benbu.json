@@ -51,6 +51,20 @@
       "categories": ["CLASSROOM"],
       "tidal_wait_min": {}
     },
+    "BENBU_WEILAI": {
+      "id": "BENBU_WEILAI",
+      "name": "未来学习大楼",
+      "short_name": "未来学习大楼",
+      "type": "BUILDING",
+      "parent_building": "BENBU_WEILAI",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 2.0,
+      "elevator_wait_offpeak_min": 0.7,
+      "open_hours": ["07:00", "22:30"],
+      "categories": ["CLASSROOM", "STUDY_SPACE"],
+      "tidal_wait_min": {}
+    },
     "BENBU_LIBRARY": {
       "id": "BENBU_LIBRARY",
       "name": "本部图书馆",
@@ -252,16 +266,17 @@
     "BENBU_JIAO3": {
       "BENBU_JIAO3": 0.0,
       "BENBU_JIAO4": 3.0,
-      "BENBU_JIAO2": 2.5,
-      "BENBU_LIBRARY": 3.5,
-      "BENBU_DORM": 4.5,
-      "BENBU_CANTEEN": 4.0,
-      "BENBU_EXPRESS": 5.0,
-      "BENBU_ADMIN": 2.5,
-      "BENBU_MART": 4.5,
-      "BENBU_CLINIC": 5.5,
-      "BENBU_ACT_CENTER": 3.5,
-      "BENBU_GARDEN": 2.0
+      "BENBU_JIAO2": 2.2,
+      "BENBU_WEILAI": 2.5,
+      "BENBU_LIBRARY": 4.2,
+      "BENBU_DORM": 5.0,
+      "BENBU_CANTEEN": 4.8,
+      "BENBU_EXPRESS": 6.0,
+      "BENBU_ADMIN": 3.2,
+      "BENBU_MART": 4.8,
+      "BENBU_CLINIC": 1.5,
+      "BENBU_ACT_CENTER": 5.2,
+      "BENBU_GARDEN": 1.5
     },
     "BENBU_JIAO4": {
       "BENBU_JIAO4": 0.0,

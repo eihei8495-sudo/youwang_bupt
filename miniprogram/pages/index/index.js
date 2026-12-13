@@ -32,6 +32,7 @@ Page({
     liveHeadline: '当前碎片空档上下文',
     weeklyStats: null,
     excludedTaskIds: [],
+    hasCustomSchedule: false,
 
     cards: [],
     filteredOutCount: 0,
@@ -50,11 +51,15 @@ Page({
 
   async onShow() {
     theme.syncPageTheme(this);
+    this.setData({ hasCustomSchedule: !!wx.getStorageSync('youwang_custom_schedule') });
     const app = getApp();
     if (app.globalData.user) {
       const campusChanged = app.globalData.campusCode !== this.data.campusCode;
       const abChanged = app.globalData.abGroup !== this.data.abGroup;
-      if (campusChanged) {
+      const savedHome = wx.getStorageSync(`youwang_default_home_${this.data.campusCode}`);
+      const homeChanged = savedHome && savedHome !== this.data._lastAppliedHome;
+      if (campusChanged || homeChanged) {
+        this.setData({ _lastAppliedHome: savedHome || '' });
         await this.bootstrapPage();
       } else if (abChanged) {
         this.setData({ abGroup: app.globalData.abGroup });
@@ -72,11 +77,14 @@ Page({
     const campusCode = app.globalData.campusCode || user.campus_code || 'SHAHE';
     const abGroup = app.globalData.abGroup || user.ab_group || 'TREATMENT';
 
-    const [nodesRes, gapsRes, statsRes] = await Promise.all([
+    const results = await Promise.all([
       api.getCampusNodes(campusCode),
       api.getScheduleGaps(user.user_id, campusCode),
       api.getUserStats(user.user_id)
     ]);
+    const nodesRes = results[0];
+    const gapsRes = results[1];
+    const statsRes = results[2];
 
     const buildings = (nodesRes.nodes || []).filter(n => n.type === 'BUILDING' || (n.categories || []).includes('CANTEEN'));
     const buildingNames = buildings.map(b => b.short_name);
@@ -94,7 +102,12 @@ Page({
     let energyMode = 'ERRAND';
     let liveHeadline = liveStatus ? liveStatus.headline : '当前碎片空档上下文';
 
-    const preferredGap = (liveStatus && liveStatus.active_gap) ? liveStatus.active_gap : (gaps[0] || null);
+    const isFreeMode = !liveStatus || liveStatus.mode === 'FREE_TIME';
+    const savedHomeId = wx.getStorageSync(`youwang_default_home_${campusCode}`) || user.default_dorm_node || (campusCode === 'BENBU' ? 'BENBU_DORM' : 'SHAHE_DORM_YANBEI');
+    const lastManual = wx.getStorageSync(`youwang_last_manual_${campusCode}`);
+    const hasRecentManual = lastManual && lastManual.nodeId && (Date.now() - (lastManual.ts || 0) < 2 * 3600 * 1000);
+
+    const preferredGap = (!isFreeMode && liveStatus && liveStatus.active_gap) ? liveStatus.active_gap : null;
     if (preferredGap) {
       startNodeId = preferredGap.start_node_id;
       startNodeName = preferredGap.start_node_name;
@@ -104,6 +117,22 @@ Page({
       endFloor = preferredGap.end_floor || 2;
       gapMinutes = preferredGap.gap_minutes || 25;
       energyMode = preferredGap.suggested_energy_mode || 'ERRAND';
+    } else {
+      // 非上课时间：优先使用 2 小时内上次手动选过的楼，否则自动落位到常驻宿舍/图书馆
+      const fallbackId = hasRecentManual ? lastManual.nodeId : savedHomeId;
+      const foundNode = buildings.find(b => b.id === fallbackId) || buildings[0];
+      if (foundNode) {
+        startNodeId = foundNode.id;
+        startNodeName = foundNode.short_name;
+        startFloor = hasRecentManual ? (lastManual.floor || 1) : 1;
+        endNodeId = foundNode.id;
+        endNodeName = foundNode.short_name;
+        endFloor = 1;
+        gapMinutes = 25;
+        liveHeadline = hasRecentManual
+          ? `🌙 自由碎片模式 · 延续上次位置(${foundNode.short_name})`
+          : `🌙 自由碎片模式 · 默认在${foundNode.short_name}`;
+      }
     }
 
     const startIdx = Math.max(0, buildings.findIndex(b => b.id === startNodeId));
@@ -196,7 +225,7 @@ Page({
     if (!card) return;
     const app = getApp();
     const user = await app.ensureLogin();
-    const nextExcl = [...this.data.excludedTaskIds, ...card.task_ids];
+    const nextExcl = this.data.excludedTaskIds.concat(card.task_ids);
     this.setData({ excludedTaskIds: nextExcl });
     await api.dismissTask(user.user_id, card.task_ids[0], card.category);
     wx.showToast({ title: '已为你换一个选项', icon: 'none' });
@@ -271,11 +300,22 @@ Page({
     const idx = Number(e.detail.value);
     const b = this.data.buildings[idx];
     if (!b) return;
+    wx.setStorageSync(`youwang_last_manual_${this.data.campusCode}`, {
+      nodeId: b.id,
+      floor: this.data.startFloor,
+      ts: Date.now()
+    });
     this.setData({ startIdx: idx, startNodeId: b.id, startNodeName: b.short_name });
   },
 
   onStartFloorChange(e) {
-    this.setData({ startFloor: Number(e.detail.value) + 1 });
+    const fl = Number(e.detail.value) + 1;
+    wx.setStorageSync(`youwang_last_manual_${this.data.campusCode}`, {
+      nodeId: this.data.startNodeId,
+      floor: fl,
+      ts: Date.now()
+    });
+    this.setData({ startFloor: fl });
   },
 
   onEndNodeChange(e) {
@@ -334,10 +374,44 @@ Page({
     wx.navigateTo({ url: '/pages/countdown/countdown' });
   },
 
+  onRestoreDismissed() {
+    this.setData({ excludedTaskIds: [] });
+    wx.showToast({ title: '已恢复全部候选卡片', icon: 'none' });
+    this.fetchRecommendations();
+  },
+
+  onGoSettings() {
+    wx.switchTab({ url: '/pages/settings/settings' });
+  },
+
   onCloseSeasonDeco() {
     theme.setSeasonDecoEnabled(false);
     this.setData({ seasonDecoEnabled: false });
     wx.showToast({ title: '已关闭季节装饰，可在设置页重新开启', icon: 'none' });
+  },
+
+  onShareAppMessage(res) {
+    const app = getApp();
+    if (res && res.from === 'button' && res.target && res.target.dataset) {
+      const idx = res.target.dataset.idx;
+      const card = this.data.cards[idx];
+      if (card) {
+        if (app.globalData.user) {
+          api.trackEvent(app.globalData.user.user_id, this.data.abGroup, this.data.sessionId, 'CARD_SHARE', {
+            card_id: card.card_id,
+            title: card.title
+          });
+        }
+        return {
+          title: `刚下课！顺路「${card.title}」（${card.detour_badge}），最晚 ${card.breakdown.must_leave_at} 动身，一起走不？`,
+          path: '/pages/index/index'
+        };
+      }
+    }
+    return {
+      title: '邮往直前 · 北邮课间顺路办事防迟到神器',
+      path: '/pages/index/index'
+    };
   },
 
   onRestClick() {

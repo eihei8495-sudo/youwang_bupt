@@ -38,8 +38,8 @@
       </view>
       <view class="row-between" style="margin-top: 14rpx;">
         <view class="row-start" style="gap: 10rpx;">
-          <text class="mini-tag">{{item.category}}</text>
-          <text class="mini-tag" wx:if="{{item.poi_category}}">地点: {{item.poi_category}}</text>
+          <text class="mini-tag">{{item.categoryLabel}}</text>
+          <text class="mini-tag" wx:if="{{item.poiLabel}}">{{item.poiLabel}}</text>
           <text class="mini-tag" wx:if="{{item.is_splittable}}">可拆分</text>
           <text class="mini-tag" wx:if="{{item.is_recurring}}">循环复用</text>
         </view>
@@ -68,7 +68,7 @@
       <view class="muted" style="margin-top: 8rpx;">{{item.description}}</view>
       <view class="row-start" style="margin-top: 12rpx; gap: 10rpx;">
         <text class="mini-tag">约 {{item.default_duration_min}} 分钟</text>
-        <text class="mini-tag">脑力: {{item.cognitive_load}}</text>
+        <text class="mini-tag">{{item.loadLabel}}</text>
         <text class="mini-tag" wx:if="{{item.is_recurring}}">一次勾选长期复用</text>
       </view>
     </view>

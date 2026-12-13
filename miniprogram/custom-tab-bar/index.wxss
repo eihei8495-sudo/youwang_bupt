@@ -1,0 +1,105 @@
+.tab-bar-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10rpx 20rpx calc(12rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1rpx solid rgba(15, 23, 42, 0.08);
+  z-index: 200;
+}
+
+.tab-bar-wrap.theme-journal {
+  background: rgba(255, 253, 249, 0.96);
+  border-top: 2rpx solid #E7DFD3;
+}
+
+.tab-bar-wrap.theme-dark {
+  background: rgba(15, 23, 42, 0.96);
+  border-top: 1rpx solid rgba(148, 163, 184, 0.18);
+}
+
+.tab-bar-wrap.theme-pop {
+  background: #FFFFFF;
+  border-top: 3rpx solid #1E1B4B;
+}
+
+.tab-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.15s ease;
+}
+
+.tab-item:active {
+  transform: scale(0.92);
+}
+
+.tab-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 22rpx;
+  border-radius: 20rpx;
+  transition: all 0.2s ease;
+}
+
+.tab-icon {
+  font-size: 34rpx;
+  line-height: 1.1;
+  margin-bottom: 4rpx;
+}
+
+.tab-label {
+  font-size: 20rpx;
+  font-weight: 500;
+  color: #64748B;
+}
+
+.theme-dark .tab-label {
+  color: #94A3B8;
+}
+
+/* 选中态胶囊高亮 */
+.tab-active .tab-pill {
+  background: #EFF6FF;
+}
+
+.tab-active .tab-label {
+  color: #1D4ED8;
+  font-weight: 700;
+}
+
+.theme-journal .tab-active .tab-pill {
+  background: #EDF5F1;
+}
+
+.theme-journal .tab-active .tab-label {
+  color: #2F6F5E;
+}
+
+.theme-dark .tab-active .tab-pill {
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.theme-dark .tab-active .tab-label {
+  color: #38BDF8;
+}
+
+.theme-pop .tab-active .tab-pill {
+  background: #FEF08A;
+  border: 2rpx solid #1E1B4B;
+}
+
+.theme-pop .tab-active .tab-label {
+  color: #1E1B4B;
+}

@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "防迟到执行护航"
+  "navigationBarTitleText": "执行护航",
+  "usingComponents": {
+    "season-deco": "/components/season-deco/season-deco"
+  }
 }
