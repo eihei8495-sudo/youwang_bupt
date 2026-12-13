@@ -1,0 +1,45 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/tasks/tasks",
+    "pages/timemap/timemap",
+    "pages/settings/settings",
+    "pages/countdown/countdown"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#1D4ED8",
+    "navigationBarTitleText": "邮往直前",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F3F6FB"
+  },
+  "tabBar": {
+    "color": "#64748B",
+    "selectedColor": "#1D4ED8",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "今日空档"
+      },
+      {
+        "pagePath": "pages/tasks/tasks",
+        "text": "任务库"
+      },
+      {
+        "pagePath": "pages/timemap/timemap",
+        "text": "时效地图"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "课表设置"
+      }
+    ]
+  },
+  "usingComponents": {
+    "season-deco": "/components/season-deco/season-deco"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

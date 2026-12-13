@@ -1,0 +1,69 @@
+.hero {
+  background: var(--hero-timemap);
+  color: #FFFFFF;
+}
+
+.hero-title {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.refresh-btn {
+  font-size: 24rpx;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+}
+
+.hero-sub {
+  display: block;
+  font-size: 22rpx;
+  opacity: 0.9;
+  margin-top: 12rpx;
+}
+
+.poi-card {
+  padding: 24rpx 26rpx;
+}
+
+.poi-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.wait-box {
+  min-width: 110rpx;
+  text-align: center;
+  padding: 10rpx 14rpx;
+  border-radius: 16rpx;
+}
+
+.wait-free { background: #ECFDF5; color: #047857; }
+.wait-mod { background: #FFFBEB; color: #B45309; }
+.wait-crowd { background: #FEF2F2; color: #B91C1C; }
+
+.wait-num {
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.wait-unit {
+  font-size: 20rpx;
+  margin-left: 2rpx;
+}
+
+.report-row {
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: var(--border-divider);
+}
+
+.rep-btn {
+  background: var(--bg-subtle);
+  border: var(--border-card);
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: var(--text-main);
+}

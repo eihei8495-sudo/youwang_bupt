@@ -1,0 +1,355 @@
+{
+  "campus_code": "BENBU",
+  "campus_name": "北京邮电大学（西土城本部）",
+  "description": "本部紧凑型校园路网，重点标定教三楼高楼层课间电梯拥堵惩罚系数",
+  "elevator_peak_windows": [
+    ["09:40", "10:15"],
+    ["11:45", "12:15"],
+    ["15:10", "15:40"],
+    ["17:15", "17:45"]
+  ],
+  "nodes": {
+    "BENBU_JIAO3": {
+      "id": "BENBU_JIAO3",
+      "name": "教三楼",
+      "short_name": "教三楼",
+      "type": "BUILDING",
+      "parent_building": "BENBU_JIAO3",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 3.8,
+      "elevator_wait_offpeak_min": 1.0,
+      "open_hours": ["07:00", "22:30"],
+      "categories": ["CLASSROOM"],
+      "tidal_wait_min": {}
+    },
+    "BENBU_JIAO4": {
+      "id": "BENBU_JIAO4",
+      "name": "教四楼",
+      "short_name": "教四楼",
+      "type": "BUILDING",
+      "parent_building": "BENBU_JIAO4",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 2.2,
+      "elevator_wait_offpeak_min": 0.7,
+      "open_hours": ["07:00", "22:30"],
+      "categories": ["CLASSROOM"],
+      "tidal_wait_min": {}
+    },
+    "BENBU_JIAO2": {
+      "id": "BENBU_JIAO2",
+      "name": "教二楼",
+      "short_name": "教二楼",
+      "type": "BUILDING",
+      "parent_building": "BENBU_JIAO2",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 1.8,
+      "elevator_wait_offpeak_min": 0.6,
+      "open_hours": ["07:00", "22:30"],
+      "categories": ["CLASSROOM"],
+      "tidal_wait_min": {}
+    },
+    "BENBU_LIBRARY": {
+      "id": "BENBU_LIBRARY",
+      "name": "本部图书馆",
+      "short_name": "图书馆",
+      "type": "BUILDING",
+      "parent_building": "BENBU_LIBRARY",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 1.5,
+      "elevator_wait_offpeak_min": 0.5,
+      "open_hours": ["07:30", "22:30"],
+      "categories": ["STUDY_SPACE", "LIBRARY"],
+      "tidal_wait_min": {
+        "default": 0.5
+      }
+    },
+    "BENBU_DORM": {
+      "id": "BENBU_DORM",
+      "name": "学苑学生公寓区",
+      "short_name": "学生宿舍",
+      "type": "BUILDING",
+      "parent_building": "BENBU_DORM",
+      "floor": 1,
+      "has_elevator": true,
+      "elevator_wait_peak_min": 2.0,
+      "elevator_wait_offpeak_min": 0.8,
+      "open_hours": ["00:00", "23:59"],
+      "categories": ["DORM"],
+      "tidal_wait_min": {}
+    },
+    "BENBU_CANTEEN": {
+      "id": "BENBU_CANTEEN",
+      "name": "新食堂/综合食堂",
+      "short_name": "综合食堂",
+      "type": "POI",
+      "parent_building": "BENBU_CANTEEN",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["06:40", "21:30"],
+      "categories": ["CANTEEN", "FOOD"],
+      "tidal_wait_min": {
+        "default": 2.0,
+        "11:45-12:35": 9.5,
+        "17:20-18:15": 8.5
+      }
+    },
+    "BENBU_EXPRESS": {
+      "id": "BENBU_EXPRESS",
+      "name": "本部菜鸟驿站",
+      "short_name": "菜鸟驿站",
+      "type": "POI",
+      "parent_building": "BENBU_EXPRESS",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["09:00", "21:00"],
+      "categories": ["EXPRESS"],
+      "tidal_wait_min": {
+        "default": 2.5,
+        "11:50-12:40": 9.0,
+        "17:25-18:40": 10.0,
+        "09:45-10:15": 2.5
+      }
+    },
+    "BENBU_PRINT_J3_1F": {
+      "id": "BENBU_PRINT_J3_1F",
+      "name": "教三楼1层自助打印点",
+      "short_name": "教三自助打印",
+      "type": "POI",
+      "parent_building": "BENBU_JIAO3",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["07:30", "22:00"],
+      "categories": ["PRINT_SHOP"],
+      "tidal_wait_min": {
+        "default": 1.2,
+        "09:45-10:10": 3.5,
+        "13:15-13:35": 3.0
+      }
+    },
+    "BENBU_PRINT_XUEYUAN": {
+      "id": "BENBU_PRINT_XUEYUAN",
+      "name": "学苑综合打印店",
+      "short_name": "学苑打印店",
+      "type": "POI",
+      "parent_building": "BENBU_MART",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["08:00", "21:30"],
+      "categories": ["PRINT_SHOP"],
+      "tidal_wait_min": {
+        "default": 2.0,
+        "11:45-12:30": 4.5
+      }
+    },
+    "BENBU_ADMIN": {
+      "id": "BENBU_ADMIN",
+      "name": "教一楼/行政办事大厅",
+      "short_name": "行政办事大厅",
+      "type": "POI",
+      "parent_building": "BENBU_ADMIN",
+      "floor": 2,
+      "has_elevator": true,
+      "open_hours": ["08:30", "11:30"],
+      "open_hours_2": ["13:30", "17:00"],
+      "categories": ["ADMIN"],
+      "tidal_wait_min": {
+        "default": 3.0,
+        "10:00-11:00": 5.0
+      }
+    },
+    "BENBU_VENDING_J3": {
+      "id": "BENBU_VENDING_J3",
+      "name": "教三楼层自动售货机",
+      "short_name": "教三售货机",
+      "type": "POI",
+      "parent_building": "BENBU_JIAO3",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["07:00", "22:30"],
+      "categories": ["VENDING"],
+      "tidal_wait_min": {
+        "default": 0.5,
+        "09:45-10:10": 1.2
+      }
+    },
+    "BENBU_COFFEE": {
+      "id": "BENBU_COFFEE",
+      "name": "校园咖啡自提点",
+      "short_name": "校园咖啡",
+      "type": "POI",
+      "parent_building": "BENBU_ACT_CENTER",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["07:30", "21:30"],
+      "categories": ["COFFEE"],
+      "tidal_wait_min": {
+        "default": 2.0,
+        "07:45-08:15": 6.0,
+        "13:10-13:45": 5.0
+      }
+    },
+    "BENBU_MART": {
+      "id": "BENBU_MART",
+      "name": "学苑物美校园超市",
+      "short_name": "校园超市",
+      "type": "POI",
+      "parent_building": "BENBU_MART",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["07:30", "22:30"],
+      "categories": ["MART", "VENDING"],
+      "tidal_wait_min": {
+        "default": 1.5,
+        "11:55-12:35": 5.0
+      }
+    },
+    "BENBU_CLINIC": {
+      "id": "BENBU_CLINIC",
+      "name": "本部校医院",
+      "short_name": "校医院",
+      "type": "POI",
+      "parent_building": "BENBU_CLINIC",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["08:00", "17:30"],
+      "categories": ["CLINIC"],
+      "tidal_wait_min": {
+        "default": 4.0
+      }
+    },
+    "BENBU_ACT_CENTER": {
+      "id": "BENBU_ACT_CENTER",
+      "name": "学生活动中心",
+      "short_name": "学生活动中心",
+      "type": "BUILDING",
+      "parent_building": "BENBU_ACT_CENTER",
+      "floor": 1,
+      "has_elevator": true,
+      "open_hours": ["07:30", "22:00"],
+      "categories": ["ACTIVITY"],
+      "tidal_wait_min": {}
+    },
+    "BENBU_GARDEN": {
+      "id": "BENBU_GARDEN",
+      "name": "中心花园与操场步道",
+      "short_name": "中心花园",
+      "type": "POI",
+      "parent_building": "BENBU_GARDEN",
+      "floor": 1,
+      "has_elevator": false,
+      "open_hours": ["06:00", "23:00"],
+      "categories": ["OUTDOOR"],
+      "tidal_wait_min": {
+        "default": 0.0
+      }
+    }
+  },
+  "walk_matrix_min": {
+    "BENBU_JIAO3": {
+      "BENBU_JIAO3": 0.0,
+      "BENBU_JIAO4": 3.0,
+      "BENBU_JIAO2": 2.5,
+      "BENBU_LIBRARY": 3.5,
+      "BENBU_DORM": 4.5,
+      "BENBU_CANTEEN": 4.0,
+      "BENBU_EXPRESS": 5.0,
+      "BENBU_ADMIN": 2.5,
+      "BENBU_MART": 4.5,
+      "BENBU_CLINIC": 5.5,
+      "BENBU_ACT_CENTER": 3.5,
+      "BENBU_GARDEN": 2.0
+    },
+    "BENBU_JIAO4": {
+      "BENBU_JIAO4": 0.0,
+      "BENBU_JIAO2": 3.0,
+      "BENBU_LIBRARY": 3.0,
+      "BENBU_DORM": 3.5,
+      "BENBU_CANTEEN": 3.0,
+      "BENBU_EXPRESS": 4.0,
+      "BENBU_ADMIN": 3.5,
+      "BENBU_MART": 3.5,
+      "BENBU_CLINIC": 5.0,
+      "BENBU_ACT_CENTER": 2.5,
+      "BENBU_GARDEN": 2.5
+    },
+    "BENBU_JIAO2": {
+      "BENBU_JIAO2": 0.0,
+      "BENBU_LIBRARY": 2.0,
+      "BENBU_DORM": 5.0,
+      "BENBU_CANTEEN": 4.5,
+      "BENBU_EXPRESS": 5.5,
+      "BENBU_ADMIN": 2.0,
+      "BENBU_MART": 4.5,
+      "BENBU_CLINIC": 5.0,
+      "BENBU_ACT_CENTER": 4.0,
+      "BENBU_GARDEN": 1.5
+    },
+    "BENBU_LIBRARY": {
+      "BENBU_LIBRARY": 0.0,
+      "BENBU_DORM": 4.5,
+      "BENBU_CANTEEN": 4.0,
+      "BENBU_EXPRESS": 5.0,
+      "BENBU_ADMIN": 2.5,
+      "BENBU_MART": 4.0,
+      "BENBU_CLINIC": 4.5,
+      "BENBU_ACT_CENTER": 3.5,
+      "BENBU_GARDEN": 1.5
+    },
+    "BENBU_DORM": {
+      "BENBU_DORM": 0.0,
+      "BENBU_CANTEEN": 2.0,
+      "BENBU_EXPRESS": 2.0,
+      "BENBU_ADMIN": 5.0,
+      "BENBU_MART": 1.5,
+      "BENBU_CLINIC": 3.5,
+      "BENBU_ACT_CENTER": 2.5,
+      "BENBU_GARDEN": 3.5
+    },
+    "BENBU_CANTEEN": {
+      "BENBU_CANTEEN": 0.0,
+      "BENBU_EXPRESS": 2.0,
+      "BENBU_ADMIN": 4.5,
+      "BENBU_MART": 1.5,
+      "BENBU_CLINIC": 3.5,
+      "BENBU_ACT_CENTER": 2.0,
+      "BENBU_GARDEN": 3.0
+    },
+    "BENBU_EXPRESS": {
+      "BENBU_EXPRESS": 0.0,
+      "BENBU_ADMIN": 5.5,
+      "BENBU_MART": 2.0,
+      "BENBU_CLINIC": 3.0,
+      "BENBU_ACT_CENTER": 3.0,
+      "BENBU_GARDEN": 4.0
+    },
+    "BENBU_ADMIN": {
+      "BENBU_ADMIN": 0.0,
+      "BENBU_MART": 5.0,
+      "BENBU_CLINIC": 5.5,
+      "BENBU_ACT_CENTER": 4.0,
+      "BENBU_GARDEN": 2.0
+    },
+    "BENBU_MART": {
+      "BENBU_MART": 0.0,
+      "BENBU_CLINIC": 3.5,
+      "BENBU_ACT_CENTER": 2.0,
+      "BENBU_GARDEN": 3.5
+    },
+    "BENBU_CLINIC": {
+      "BENBU_CLINIC": 0.0,
+      "BENBU_ACT_CENTER": 4.0,
+      "BENBU_GARDEN": 4.5
+    },
+    "BENBU_ACT_CENTER": {
+      "BENBU_ACT_CENTER": 0.0,
+      "BENBU_GARDEN": 2.5
+    },
+    "BENBU_GARDEN": {
+      "BENBU_GARDEN": 0.0
+    }
+  }
+}

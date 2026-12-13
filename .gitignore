@@ -1,0 +1,26 @@
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# 本地 SQLite 数据库与 WAL 临时文件
+*.db
+*.db-wal
+*.db-shm
+
+# 敏感环境变量与 API Key
+.env
+.env.local
+
+# 操作系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 微信开发者工具本地私有配置
+miniprogram/project.private.config.json

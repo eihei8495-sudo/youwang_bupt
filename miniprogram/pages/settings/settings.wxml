@@ -1,0 +1,128 @@
+<view class="page-root {{themeClass}}">
+  <season-deco enabled="{{seasonDecoEnabled}}" season="{{seasonKey}}" />
+  <view class="page-wrap">
+  <!-- 四套视觉主题皮肤切换 + 当前季节装饰开关 -->
+  <view class="card">
+    <view class="section-title">🎨 视觉主题与季节氛围</view>
+    <view class="theme-grid">
+      <view
+        wx:for="{{themeList}}"
+        wx:key="id"
+        class="theme-tile {{themeId === item.id ? 'theme-tile-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectTheme"
+      >
+        <view class="row-between">
+          <view class="theme-dot" style="background: {{item.swatch}};"></view>
+          <text class="theme-tag">{{item.tag}}</text>
+        </view>
+        <view class="theme-name">{{item.name}}</view>
+        <view class="theme-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <view class="season-toggle row-between">
+      <view>
+        <text class="season-title">{{seasonInfo ? (seasonInfo.icon + ' ' + seasonInfo.name + '装饰') : '季节飘落装饰'}}</text>
+        <text class="muted" style="display: block;">根据当前月份自动切换（春樱/夏风/秋银杏/冬雪），可随时关闭</text>
+      </view>
+      <switch checked="{{seasonDecoEnabled}}" color="#2563EB" bindchange="onToggleSeasonDeco" />
+    </view>
+  </view>
+
+  <!-- 双校区切换（展示跨校区可迁移性） -->
+  <view class="card">
+    <view class="section-title">🏫 所属教学区切换</view>
+    <view class="campus-switch">
+      <view
+        class="campus-opt {{campusCode === 'SHAHE' ? 'campus-active' : ''}}"
+        data-code="SHAHE"
+        bindtap="onSwitchCampus"
+      >北邮沙河校区</view>
+      <view
+        class="campus-opt {{campusCode === 'BENBU' ? 'campus-active' : ''}}"
+        data-code="BENBU"
+        bindtap="onSwitchCampus"
+      >北邮西土城本部</view>
+    </view>
+    <text class="muted" style="margin-top: 12rpx; display: block;">
+      系统与具体校区完全解耦，切换校区将自动加载对应路网矩阵、电梯高峰系数与演示课表。
+    </text>
+  </view>
+
+  <!-- 个人步速校准 -->
+  <view class="card">
+    <view class="section-title">🚶 个人步速系数校准</view>
+    <view class="campus-switch">
+      <view
+        class="campus-opt {{walkSpeedFactor === 0.85 ? 'campus-active' : ''}}"
+        data-speed="0.85"
+        bindtap="onSwitchSpeed"
+      >🐢 悠闲 0.85x</view>
+      <view
+        class="campus-opt {{walkSpeedFactor === 1 ? 'campus-active' : ''}}"
+        data-speed="1"
+        bindtap="onSwitchSpeed"
+      >🚶 正常 1.0x</view>
+      <view
+        class="campus-opt {{walkSpeedFactor === 1.15 ? 'campus-active' : ''}}"
+        data-speed="1.15"
+        bindtap="onSwitchSpeed"
+      >⚡ 疾走 1.15x</view>
+    </view>
+    <text class="muted" style="margin-top: 12rpx; display: block;">
+      按你的真实步行速度动态缩放防迟到红线与步行耗时，让时间预算更贴合个人习惯。
+    </text>
+  </view>
+
+  <!-- 10秒真课表批量导入（WakeUp JSON 或中文文本） -->
+  <view class="card">
+    <view class="row-between" style="margin-bottom: 14rpx;">
+      <text class="section-title" style="margin-bottom: 0;">📥 10 秒导入真实课表</text>
+      <text class="reimport-link" bindtap="onFillSampleSchedule">填入示例格式</text>
+    </view>
+    <textarea
+      class="sched-textarea"
+      placeholder="支持粘贴 WakeUp 导出 JSON，或每行一节课：&#10;周一 08:00-09:45 高等数学 教综S-402&#10;周一 10:10-11:50 程序设计 智慧楼305"
+      value="{{scheduleRawText}}"
+      bindinput="onScheduleTextInput"
+      maxlength="2000"
+    />
+    <button class="btn-primary" style="margin-top: 16rpx;" bindtap="onImportTextSchedule">解析并导入我的课表</button>
+  </view>
+
+  <!-- 锁屏/灵动岛 .ics 原生日历订阅 -->
+  <view class="card ics-card">
+    <view class="section-title">🔔 锁屏与灵动岛课间提醒（.ics 订阅）</view>
+    <text class="muted" style="display: block; margin-bottom: 18rpx;">
+      复制专属日历链接并在 iPhone/Android 系统日历中订阅，下课前 2 分钟自动锁屏弹窗，一键拉起小程序推荐卡片！
+    </text>
+    <view class="url-box">{{icsUrl}}</view>
+    <button class="btn-primary" style="margin-top: 18rpx;" bindtap="onCopyIcs">一键复制 .ics 订阅链接</button>
+  </view>
+
+  <!-- 今日课表切分出的黄金碎片空档 -->
+  <view class="card">
+    <view class="row-between" style="margin-bottom: 16rpx;">
+      <text class="section-title" style="margin-bottom: 0;">📅 已识别的黄金碎片空档</text>
+      <text class="reimport-link" bindtap="onResetDemoSchedule">重置演示课表</text>
+    </view>
+
+    <view wx:for="{{gaps}}" wx:key="gap_id" class="gap-row">
+      <view class="row-between">
+        <text class="gap-time">{{item.start_time}} - {{item.end_time}}</text>
+        <text class="pill pill-blue">{{item.gap_minutes}} 分钟</text>
+      </view>
+      <view class="gap-label">{{item.label}}</view>
+      <view class="muted">📍 {{item.start_node_name}}({{item.start_floor}}F) → {{item.end_node_name}}({{item.end_floor}}F)</view>
+    </view>
+  </view>
+
+  <!-- 隐私合规与实验分组声明 -->
+  <view class="card">
+    <view class="section-title">🔒 隐私保护与 A/B 实验状态</view>
+    <view class="muted">• 当前实验分组：{{abGroup === 'TREATMENT' ? '实验组（三元匹配智能卡片）' : '对照组（传统待办清单）'}}</view>
+    <view class="muted" style="margin-top: 8rpx;">• 位置信息仅在端侧做楼宇级泛化，众包耗时反馈严格匿名脱敏，不追踪个人轨迹。</view>
+  </view>
+  </view>
+</view>

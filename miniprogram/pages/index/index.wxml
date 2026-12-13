@@ -1,0 +1,183 @@
+<view class="page-root {{themeClass}}">
+  <season-deco enabled="{{seasonDecoEnabled}}" season="{{seasonKey}}" />
+  <view class="page-wrap">
+  <!-- 顶部状态条：校区 + 联机状态 + A/B 视角演示切换 -->
+  <view class="top-bar row-between">
+    <view class="row-start">
+      <view class="pill pill-blue">{{campusCode === 'SHAHE' ? '📍 北邮沙河校区' : '📍 北邮西土城本部'}}</view>
+      <view class="pill {{isOffline ? 'pill-yellow' : 'pill-green'}}" style="margin-left: 12rpx;">
+        {{isOffline ? '离线引擎' : '实时引擎'}}
+      </view>
+    </view>
+    <view class="pill {{abGroup === 'TREATMENT' ? 'pill-blue' : 'pill-gray'}}" bindtap="toggleABDemo">
+      {{abGroup === 'TREATMENT' ? 'A/B: 智能三元' : 'A/B: 传统清单'}}
+    </view>
+  </view>
+
+  <!-- 季节小问候条（开启季节装饰时显示，可点右侧关闭） -->
+  <view class="season-banner row-between" wx:if="{{seasonDecoEnabled && seasonInfo}}">
+    <text class="season-msg">{{seasonInfo.icon}} {{seasonInfo.name}} · {{seasonInfo.greeting}}</text>
+    <text class="season-close" bindtap="onCloseSeasonDeco">关闭装饰 ×</text>
+  </view>
+
+  <!-- 正向激励战绩条（替代未完成红点焦虑） -->
+  <view class="stats-bar row-between" wx:if="{{weeklyStats}}">
+    <text class="stats-text">🏆 本周已抢回 {{weeklyStats.reclaimed_minutes}} 分钟碎片 · 完成 {{weeklyStats.completed_count}} 件 · 少绕路 {{weeklyStats.saved_detour_meters}}m</text>
+  </view>
+
+  <!-- 剪贴板一键嗅探取件码/通知入口 -->
+  <view class="clip-bar row-between" bindtap="onSniffClipboard">
+    <text class="clip-text">📋 复制了快递取件码或群通知？点此 1 秒识别加入待办</text>
+    <text class="clip-act">识别 ›</text>
+  </view>
+
+  <!-- 空档上下文胶囊（支持实时状态显示 + 老师拖堂 -5m 快捷微调） -->
+  <view class="context-card" bindtap="toggleContextEditor">
+    <view class="row-between">
+      <text class="context-label">{{liveHeadline}}</text>
+      <text class="context-edit-hint">调整 ▾</text>
+    </view>
+    <view class="context-route">
+      <text class="route-node">{{startNodeName}} {{startFloor}}F</text>
+      <text class="route-arrow"> ──({{gapMinutes}}分钟)──▶ </text>
+      <text class="route-node">{{endNodeName}} {{endFloor}}F</text>
+    </view>
+    <view class="context-sub row-between">
+      <view class="row-start" style="gap: 12rpx;">
+        <view class="drag-btn" catchtap="onTeacherOvertime">老师拖堂 -5m</view>
+        <view class="drag-btn" catchtap="onAddFiveMin">+5m</view>
+      </view>
+      <text wx:if="{{filteredOutCount > 0}}">已筛除 {{filteredOutCount}} 项来不及任务</text>
+      <text wx:else>步速 {{walkSpeedFactor}}x 已校准</text>
+    </view>
+  </view>
+
+  <!-- 快捷场景预设与手动调整面板 -->
+  <view class="card editor-panel" wx:if="{{showContextEditor}}">
+    <view class="editor-title">快捷切换课表空档场景</view>
+    <scroll-view scroll-x class="gap-presets">
+      <view
+        wx:for="{{dailyGaps}}"
+        wx:key="gap_id"
+        class="preset-chip"
+        data-idx="{{index}}"
+        bindtap="applyGapPreset"
+      >
+        <text class="preset-time">{{item.start_time}} · {{item.gap_minutes}}m</text>
+        <text class="preset-desc">{{item.start_node_name}}→{{item.end_node_name}}</text>
+      </view>
+    </scroll-view>
+
+    <view class="picker-row row-between">
+      <text class="picker-label">当前所在楼宇</text>
+      <picker mode="selector" range="{{buildingNames}}" value="{{startIdx}}" bindchange="onStartNodeChange">
+        <view class="picker-val">{{startNodeName}} ▾</view>
+      </picker>
+    </view>
+    <view class="picker-row row-between">
+      <text class="picker-label">当前教室楼层（含电梯惩罚）</text>
+      <picker mode="selector" range="{{floors}}" value="{{startFloor - 1}}" bindchange="onStartFloorChange">
+        <view class="picker-val">{{startFloor}} 楼 ▾</view>
+      </picker>
+    </view>
+    <view class="picker-row row-between">
+      <text class="picker-label">下一节课/目标楼宇</text>
+      <picker mode="selector" range="{{buildingNames}}" value="{{endIdx}}" bindchange="onEndNodeChange">
+        <view class="picker-val">{{endNodeName}} ▾</view>
+      </picker>
+    </view>
+    <view class="picker-row row-between">
+      <text class="picker-label">可用空档时长</text>
+      <view class="gap-pills row-start">
+        <view
+          wx:for="{{[15, 20, 25, 35, 45]}}"
+          wx:key="*this"
+          class="mini-pill {{gapMinutes === item ? 'mini-pill-active' : ''}}"
+          data-min="{{item}}"
+          bindtap="onGapMinTap"
+        >{{item}}分</view>
+      </view>
+    </view>
+    <button class="btn-secondary" style="margin-top: 16rpx;" bindtap="toggleContextEditor">收起并刷新推荐</button>
+  </view>
+
+  <!-- 脑力电量状态胶囊 -->
+  <view class="energy-bar">
+    <view
+      class="energy-item {{energyMode === 'STUDY' ? 'energy-active' : ''}}"
+      data-mode="STUDY"
+      bindtap="onEnergyChange"
+    >⚡ 满电学习</view>
+    <view
+      class="energy-item {{energyMode === 'ERRAND' ? 'energy-active' : ''}}"
+      data-mode="ERRAND"
+      bindtap="onEnergyChange"
+    >🚶 顺路办事</view>
+    <view
+      class="energy-item {{energyMode === 'RECOVERY' ? 'energy-active' : ''}}"
+      data-mode="RECOVERY"
+      bindtap="onEnergyChange"
+    >☕ 放松回血</view>
+  </view>
+
+  <!-- 推荐结果卡片区（最多收敛 2-3 张） -->
+  <view class="row-between" style="margin: 12rpx 4rpx 18rpx;">
+    <text class="section-title" style="margin-bottom: 0;">
+      {{abGroup === 'TREATMENT' ? '为你精选的可行选项' : '对照组：普通待办清单'}}
+    </text>
+    <text class="muted" wx:if="{{computeMs > 0}}">耗时 {{computeMs}}ms</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="card empty-box">
+    <text class="muted">正在计算三维路网与校园实时排队...</text>
+  </view>
+
+  <view wx:elif="{{cards.length === 0}}" class="card empty-box">
+    <text class="empty-title">当前空档较紧，安心去下节课吧</text>
+    <text class="muted" style="margin-top: 8rpx; display: block;">可尝试增加空档时长或在任务库激活更多短任务</text>
+  </view>
+
+  <view wx:else>
+    <view
+      wx:for="{{cards}}"
+      wx:key="card_id"
+      class="card rec-card {{item.is_bundle ? 'rec-card-bundle' : ''}}"
+    >
+      <view class="row-between">
+        <view class="pill {{item.is_bundle ? 'pill-blue' : 'pill-green'}}">{{item.detour_badge}}</view>
+        <view class="row-start" style="gap: 14rpx;">
+          <text class="score-tag" wx:if="{{abGroup === 'TREATMENT'}}">匹配度 {{item.scorePercent}}%</text>
+          <text class="swap-btn" wx:if="{{abGroup === 'TREATMENT'}}" data-idx="{{index}}" bindtap="onDismissCard">换一个 ↻</text>
+        </view>
+      </view>
+
+      <view class="rec-title">{{item.title}}</view>
+
+      <view class="pickup-tag" wx:if="{{item.pickup_code}}">📦 取件码：{{item.pickup_code}}（进入倒计时大字展示）</view>
+
+      <view class="rec-meta">
+        <text class="meta-line">📍 地点：{{item.poi_name}}</text>
+        <text class="meta-line">⏱ {{item.time_summary}}</text>
+        <text class="meta-line crowd-line">{{item.crowd_badge}}</text>
+      </view>
+
+      <view class="tags-row" wx:if="{{item.reason_tags && item.reason_tags.length}}">
+        <text wx:for="{{item.reason_tags}}" wx:for-item="tag" wx:key="*this" class="reason-tag">{{tag}}</text>
+      </view>
+
+      <view class="card-footer row-between">
+        <view class="leave-hint">
+          <text class="leave-label">防迟到红线：</text>
+          <text class="leave-time">最晚 {{item.breakdown.must_leave_at}} 动身</text>
+        </view>
+        <view class="go-btn" data-idx="{{index}}" bindtap="onStartTask">立即去做 →</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 低压力退出路径：不做也没关系 -->
+  <view class="rest-entry" bindtap="onRestClick">
+    <text>这节课间很累？不想做任务也没关系，点此安心休息 ›</text>
+  </view>
+  </view>
+</view>

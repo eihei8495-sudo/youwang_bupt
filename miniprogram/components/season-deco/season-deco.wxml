@@ -1,0 +1,8 @@
+<view class="season-layer" wx:if="{{enabled}}">
+  <view
+    wx:for="{{particles}}"
+    wx:key="idx"
+    class="particle p-{{item.idx}} season-{{season}}"
+    style="left: {{item.left}}%; animation-duration: {{item.dur}}s; animation-delay: {{item.delay}}s; font-size: {{item.size}}rpx; opacity: {{item.opacity}};"
+  >{{item.glyph}}</view>
+</view>

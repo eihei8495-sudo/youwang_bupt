@@ -1,0 +1,104 @@
+<view class="page-root {{themeClass}}">
+  <season-deco enabled="{{seasonDecoEnabled}}" season="{{seasonKey}}" />
+  <view class="page-wrap" wx:if="{{card}}">
+  <!-- 顶部任务信息 -->
+  <view class="card">
+    <view class="pill pill-blue">{{card.detour_badge}}</view>
+    <view class="task-title">{{card.title}}</view>
+    <text class="muted">📍 目标地点：{{card.poi_name}} · 下一站：{{endNodeName}} {{endFloor}}F</text>
+  </view>
+
+  <!-- 快递取件码大字速览卡片（到驿站无需切回短信翻找） -->
+  <view class="card pickup-hero" wx:if="{{card.pickup_code}}" bindtap="onCopyPickupCode">
+    <view class="row-between">
+      <text class="pickup-label">📦 快递取件码（点击复制）</text>
+      <text class="pickup-copy">复制</text>
+    </view>
+    <view class="pickup-big-code">{{card.pickup_code}}</view>
+  </view>
+
+  <!-- 核心防迟到红绿灯双轨倒计时面板 -->
+  <view class="card timer-card {{statusTone}}">
+    <view class="status-badge">
+      {{statusTone === 'tone-green' ? '🟢 安全办事区间' : (statusTone === 'tone-yellow' ? '🟡 即将到达动身红线' : '🔴 请立即动身前往教室！')}}
+    </view>
+
+    <view class="big-clock">{{remainText}}</view>
+    <view class="clock-sub">距离最晚动身红线剩余时间</view>
+
+    <!-- 双轨进度条 -->
+    <view class="progress-bg">
+      <view class="progress-fill" style="width: {{progressPercent}}%;"></view>
+    </view>
+
+    <view class="redline-box row-between">
+      <view>
+        <text class="redline-label">⚠️ 最晚动身红线</text>
+        <text class="redline-val">{{card.breakdown.must_leave_at}}</text>
+      </view>
+      <view style="text-align: right;">
+        <text class="redline-label">预计提前到教室</text>
+        <text class="early-val">{{card.breakdown.arrive_early_min}} 分钟</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 时间透明账单 -->
+  <view class="card">
+    <view class="section-title" style="font-size: 28rpx;">本趟时间预算明细</view>
+    <view class="bill-row row-between">
+      <text class="muted">预估交通（含楼层电梯）</text>
+      <text>{{card.breakdown.total_travel_min}} 分钟</text>
+    </view>
+    <view class="bill-row row-between">
+      <text class="muted">预计排队等待</text>
+      <text>{{card.breakdown.wait_min}} 分钟</text>
+    </view>
+    <view class="bill-row row-between">
+      <text class="muted">任务执行时长</text>
+      <text>{{card.breakdown.task_work_min}} 分钟</text>
+    </view>
+    <view class="bill-row row-between">
+      <text class="muted">防迟到安全余量</text>
+      <text>{{card.breakdown.buffer_min}} 分钟</text>
+    </view>
+  </view>
+
+  <!-- 三种结单出口 -->
+  <view class="action-group" wx:if="{{!showFeedback}}">
+    <button class="btn-primary" bindtap="onTapComplete">✅ 顺利办完，去反馈排队情况</button>
+    <view class="sub-actions row-between">
+      <button class="btn-danger half-btn" bindtap="onTapCrowdedSuspend">🔴 排队太久，先去上课</button>
+      <button class="btn-secondary half-btn" bindtap="onTapPause">⏸ 暂存进度</button>
+    </view>
+  </view>
+
+  <!-- 1 秒三档轻量化众包反馈浮层 -->
+  <view class="card feedback-card" wx:if="{{showFeedback}}">
+    <view class="fb-title">🎉 太棒了！1 秒顺手帮同学更新校园时效地图</view>
+    <view class="muted" style="margin-bottom: 24rpx;">
+      {{card.poi_id ? ('刚刚在【' + card.poi_name + '】排队情况如何？') : '本次碎片微任务完成得顺利吗？'}}
+    </view>
+
+    <view class="fb-btns" wx:if="{{card.poi_id}}">
+      <view class="fb-opt fb-green" data-level="FREE" bindtap="submitFeedback">
+        <text class="fb-emoji">🟢</text>
+        <text class="fb-text">没排队</text>
+        <text class="fb-sub">≤ 2 分钟</text>
+      </view>
+      <view class="fb-opt fb-yellow" data-level="MODERATE" bindtap="submitFeedback">
+        <text class="fb-emoji">🟡</text>
+        <text class="fb-text">小排片刻</text>
+        <text class="fb-sub">3–5 分钟</text>
+      </view>
+      <view class="fb-opt fb-red" data-level="CROWDED" bindtap="submitFeedback">
+        <text class="fb-emoji">🔴</text>
+        <text class="fb-text">排了很久</text>
+        <text class="fb-sub">> 5 分钟</text>
+      </view>
+    </view>
+
+    <button wx:else class="btn-primary" data-level="FREE" bindtap="submitFeedback">完成并返回首页</button>
+  </view>
+  </view>
+</view>

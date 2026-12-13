@@ -1,0 +1,251 @@
+/** 全局 4 套主题变量系统：邮韵学院 / 奶油手账 / 暗黑仪表舱 / 元气多巴胺 **/
+page {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+  background-color: #F3F6FB;
+}
+
+view, text, scroll-view, input, textarea, button {
+  box-sizing: border-box;
+}
+
+/* 主题一：邮韵学院（默认北邮蓝） */
+.theme-bupt {
+  --bg-page: #F3F6FB;
+  --bg-card: #FFFFFF;
+  --bg-soft: #EFF6FF;
+  --bg-subtle: #F1F5F9;
+  --bg-segment: #E2E8F0;
+  --text-main: #0F172A;
+  --text-sub: #64748B;
+  --text-accent: #1D4ED8;
+  --primary: #2563EB;
+  --primary-grad: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  --hero-grad: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+  --hero-timemap: linear-gradient(135deg, #0F766E 0%, #0D9488 100%);
+  --border-card: 1rpx solid rgba(15, 23, 42, 0.04);
+  --border-accent: 2rpx solid #BFDBFE;
+  --border-divider: 1rpx solid #F1F5F9;
+  --shadow-card: 0 6rpx 24rpx rgba(15, 23, 42, 0.05);
+  --shadow-hero: 0 12rpx 32rpx rgba(37, 99, 235, 0.25);
+  --radius-card: 24rpx;
+  --card-left-accent: 8rpx solid #2563EB;
+  --bundle-left-accent: 8rpx solid #059669;
+  --stats-bg: #FFFBEB;
+  --stats-border: 1rpx solid #FDE68A;
+  --stats-text: #92400E;
+}
+
+/* 主题二：奶油手账（治愈暖纸低压力风） */
+.theme-journal {
+  --bg-page: #FAF7F2;
+  --bg-card: #FFFDF9;
+  --bg-soft: #EDF5F1;
+  --bg-subtle: #F3EDE2;
+  --bg-segment: #EAE2D3;
+  --text-main: #2D2A26;
+  --text-sub: #78716C;
+  --text-accent: #2F6F5E;
+  --primary: #2F6F5E;
+  --primary-grad: linear-gradient(135deg, #3A836F 0%, #2F6F5E 100%);
+  --hero-grad: linear-gradient(135deg, #2F6F5E 0%, #4E8D7C 100%);
+  --hero-timemap: linear-gradient(135deg, #C86D51 0%, #E07A5F 100%);
+  --border-card: 2rpx solid #E7DFD3;
+  --border-accent: 2rpx dashed #A7C4B8;
+  --border-divider: 1rpx dashed #E7DFD3;
+  --shadow-card: 0 4rpx 14rpx rgba(92, 74, 52, 0.06);
+  --shadow-hero: 0 10rpx 24rpx rgba(47, 111, 94, 0.20);
+  --radius-card: 28rpx;
+  --card-left-accent: 10rpx solid #E07A5F;
+  --bundle-left-accent: 10rpx solid #2F6F5E;
+  --stats-bg: #FDF4E7;
+  --stats-border: 2rpx dashed #E6C79C;
+  --stats-text: #8C5319;
+}
+
+/* 主题三：暗黑仪表舱（极客护眼 HUD 风） */
+.theme-dark {
+  --bg-page: #0B1120;
+  --bg-card: #151F32;
+  --bg-soft: #1E293B;
+  --bg-subtle: #1E293B;
+  --bg-segment: #0F172A;
+  --text-main: #F1F5F9;
+  --text-sub: #94A3B8;
+  --text-accent: #38BDF8;
+  --primary: #0284C7;
+  --primary-grad: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
+  --hero-grad: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+  --hero-timemap: linear-gradient(135deg, #134E4A 0%, #0F766E 100%);
+  --border-card: 1rpx solid rgba(148, 163, 184, 0.18);
+  --border-accent: 1rpx solid rgba(56, 189, 248, 0.40);
+  --border-divider: 1rpx solid rgba(148, 163, 184, 0.14);
+  --shadow-card: 0 8rpx 28rpx rgba(0, 0, 0, 0.35);
+  --shadow-hero: 0 12rpx 32rpx rgba(14, 165, 233, 0.20);
+  --radius-card: 20rpx;
+  --card-left-accent: 6rpx solid #38BDF8;
+  --bundle-left-accent: 6rpx solid #34D399;
+  --stats-bg: rgba(56, 189, 248, 0.12);
+  --stats-border: 1rpx solid rgba(56, 189, 248, 0.35);
+  --stats-text: #7DD3FC;
+}
+
+/* 主题四：元气多巴胺（Neo-Brutalism 轻潮玩撞色风） */
+.theme-pop {
+  --bg-page: #F6F4FF;
+  --bg-card: #FFFFFF;
+  --bg-soft: #FEF08A;
+  --bg-subtle: #EDE9FE;
+  --bg-segment: #DDD6FE;
+  --text-main: #1E1B4B;
+  --text-sub: #4C1D95;
+  --text-accent: #6D28D9;
+  --primary: #6D28D9;
+  --primary-grad: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+  --hero-grad: linear-gradient(135deg, #6D28D9 0%, #9333EA 100%);
+  --hero-timemap: linear-gradient(135deg, #0D9488 0%, #059669 100%);
+  --border-card: 3rpx solid #1E1B4B;
+  --border-accent: 3rpx solid #1E1B4B;
+  --border-divider: 2rpx solid #EDE9FE;
+  --shadow-card: 6rpx 6rpx 0 #1E1B4B;
+  --shadow-hero: 8rpx 8rpx 0 #1E1B4B;
+  --radius-card: 22rpx;
+  --card-left-accent: 10rpx solid #FACC15;
+  --bundle-left-accent: 10rpx solid #2DD4BF;
+  --stats-bg: #FEF08A;
+  --stats-border: 3rpx solid #1E1B4B;
+  --stats-text: #1E1B4B;
+}
+
+.page-root {
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.page-wrap {
+  padding: 24rpx 28rpx 56rpx;
+}
+
+.card {
+  background: var(--bg-card);
+  border: var(--border-card);
+  border-radius: var(--radius-card);
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: var(--shadow-card);
+}
+
+.row-between {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.row-start {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.pill-blue {
+  background: var(--bg-soft);
+  color: var(--text-accent);
+}
+
+.pill-green {
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.pill-yellow {
+  background: #FFFBEB;
+  color: #B45309;
+}
+
+.pill-red {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.pill-gray {
+  background: var(--bg-subtle);
+  color: var(--text-sub);
+}
+
+.theme-dark .pill-green { background: rgba(16, 185, 129, 0.18); color: #34D399; }
+.theme-dark .pill-yellow { background: rgba(245, 158, 11, 0.18); color: #FBBF24; }
+.theme-dark .pill-red { background: rgba(239, 68, 68, 0.18); color: #FB7185; }
+
+.btn-primary {
+  background: var(--primary-grad);
+  color: #FFFFFF;
+  border-radius: 18rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  padding: 20rpx 32rpx;
+  text-align: center;
+  border: none;
+}
+
+.theme-pop .btn-primary {
+  border: 3rpx solid #1E1B4B;
+  box-shadow: 4rpx 4rpx 0 #1E1B4B;
+}
+
+.btn-primary::after,
+.btn-secondary::after,
+.btn-danger::after {
+  border: none;
+}
+
+.btn-secondary {
+  background: var(--bg-soft);
+  color: var(--text-accent);
+  border-radius: 18rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  padding: 18rpx 28rpx;
+  text-align: center;
+}
+
+.btn-danger {
+  background: #FEF2F2;
+  color: #DC2626;
+  border-radius: 18rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  padding: 18rpx 28rpx;
+  text-align: center;
+}
+
+.theme-dark .btn-danger {
+  background: rgba(239, 68, 68, 0.18);
+  color: #FB7185;
+}
+
+.muted {
+  color: var(--text-sub);
+  font-size: 24rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 18rpx;
+}

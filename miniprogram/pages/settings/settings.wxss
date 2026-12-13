@@ -1,0 +1,124 @@
+.theme-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.theme-tile {
+  width: calc(50% - 8rpx);
+  background: var(--bg-subtle);
+  border: 2rpx solid transparent;
+  border-radius: 18rpx;
+  padding: 18rpx;
+}
+
+.theme-tile-active {
+  background: var(--bg-soft);
+  border-color: var(--primary);
+}
+
+.theme-dot {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+}
+
+.theme-tag {
+  font-size: 20rpx;
+  color: var(--text-accent);
+  font-weight: 600;
+}
+
+.theme-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 12rpx;
+}
+
+.theme-desc {
+  font-size: 20rpx;
+  color: var(--text-sub);
+  margin-top: 4rpx;
+}
+
+.season-toggle {
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: var(--border-divider);
+}
+
+.season-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.campus-switch {
+  display: flex;
+  gap: 16rpx;
+}
+
+.campus-opt {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  border-radius: 16rpx;
+  background: var(--bg-subtle);
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+.campus-active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.ics-card {
+  border: var(--border-accent);
+  background: var(--bg-card);
+}
+
+.url-box {
+  background: var(--bg-page);
+  border: 1rpx dashed var(--primary);
+  border-radius: 12rpx;
+  padding: 16rpx;
+  font-size: 22rpx;
+  color: var(--text-accent);
+  word-break: break-all;
+}
+
+.reimport-link {
+  font-size: 24rpx;
+  color: var(--text-accent);
+  font-weight: 600;
+}
+
+.gap-row {
+  padding: 18rpx 0;
+  border-bottom: var(--border-divider);
+}
+
+.gap-time {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.gap-label {
+  font-size: 26rpx;
+  color: var(--text-sub);
+  margin: 8rpx 0 4rpx;
+}
+
+.sched-textarea {
+  width: 100%;
+  height: 180rpx;
+  background: var(--bg-page);
+  border: 2rpx solid #94A3B8;
+  border-radius: 16rpx;
+  padding: 16rpx;
+  font-size: 24rpx;
+  color: var(--text-main);
+}

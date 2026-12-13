@@ -1,0 +1,77 @@
+<view class="page-root {{themeClass}}">
+  <season-deco enabled="{{seasonDecoEnabled}}" season="{{seasonKey}}" />
+  <view class="page-wrap">
+  <!-- 闲时自然语言待办录入（后端异步 LLM 拆解打标） -->
+  <view class="card ai-box">
+    <view class="ai-title">✨ 一句话添加待办（自动拆解时长与顺路地点）</view>
+    <view class="input-row">
+      <input
+        class="ai-input"
+        placeholder="例：今天下午前去教三1楼打印实验报告"
+        value="{{rawText}}"
+        bindinput="onInputChange"
+        confirm-type="done"
+        bindconfirm="onAddCustomTask"
+      />
+      <view class="ai-btn" bindtap="onAddCustomTask">添加</view>
+    </view>
+  </view>
+
+  <!-- 顶部分栏切换 -->
+  <view class="tab-bar">
+    <view class="tab-item {{activeTab === 'MY' ? 'tab-active' : ''}}" data-tab="MY" bindtap="switchTab">
+      我的待办池 ({{myTasks.length}})
+    </view>
+    <view class="tab-item {{activeTab === 'PRESET' ? 'tab-active' : ''}}" data-tab="PRESET" bindtap="switchTab">
+      50+ 校园预存库 ({{templates.length}})
+    </view>
+  </view>
+
+  <!-- 我的待办池 -->
+  <view wx:if="{{activeTab === 'MY'}}">
+    <view wx:for="{{myTasks}}" wx:key="task_id" class="card task-item">
+      <view class="row-between">
+        <view class="task-name {{item.status === 'DONE' ? 'task-done' : ''}}">{{item.title}}</view>
+        <view class="pill {{item.status === 'DONE' ? 'pill-gray' : 'pill-blue'}}">
+          {{item.status === 'DONE' ? '已完成' : (item.est_duration_min + '分钟')}}
+        </view>
+      </view>
+      <view class="row-between" style="margin-top: 14rpx;">
+        <view class="row-start" style="gap: 10rpx;">
+          <text class="mini-tag">{{item.category}}</text>
+          <text class="mini-tag" wx:if="{{item.poi_category}}">地点: {{item.poi_category}}</text>
+          <text class="mini-tag" wx:if="{{item.is_splittable}}">可拆分</text>
+          <text class="mini-tag" wx:if="{{item.is_recurring}}">循环复用</text>
+        </view>
+        <text class="del-link" data-id="{{item.task_id}}" bindtap="onDeleteTask">移除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 50+ 预存校园微任务库 -->
+  <view wx:else>
+    <scroll-view scroll-x class="cat-filter">
+      <view
+        wx:for="{{categories}}"
+        wx:key="key"
+        class="cat-chip {{selectedCat === item.key ? 'cat-chip-active' : ''}}"
+        data-cat="{{item.key}}"
+        bindtap="onFilterCat"
+      >{{item.label}}</view>
+    </scroll-view>
+
+    <view wx:for="{{filteredTemplates}}" wx:key="template_id" class="card task-item">
+      <view class="row-between">
+        <view class="task-name">{{item.title}}</view>
+        <view class="add-tpl-btn" data-id="{{item.template_id}}" bindtap="onActivateTemplate">+ 激活</view>
+      </view>
+      <view class="muted" style="margin-top: 8rpx;">{{item.description}}</view>
+      <view class="row-start" style="margin-top: 12rpx; gap: 10rpx;">
+        <text class="mini-tag">约 {{item.default_duration_min}} 分钟</text>
+        <text class="mini-tag">脑力: {{item.cognitive_load}}</text>
+        <text class="mini-tag" wx:if="{{item.is_recurring}}">一次勾选长期复用</text>
+      </view>
+    </view>
+  </view>
+  </view>
+</view>

@@ -1,0 +1,34 @@
+<view class="page-root {{themeClass}}">
+  <season-deco enabled="{{seasonDecoEnabled}}" season="{{seasonKey}}" />
+  <view class="page-wrap">
+  <view class="card hero">
+    <view class="row-between">
+      <text class="hero-title">🗺️ {{campusName}}</text>
+      <text class="refresh-btn" bindtap="loadTimeMap">刷新</text>
+    </view>
+    <text class="hero-sub">基于先验潮汐曲线 + 同学匿名实时众包（EMA 时间衰减融合），点击任意地点可顺手报路况</text>
+  </view>
+
+  <view wx:for="{{pois}}" wx:key="poi_id" class="card poi-card">
+    <view class="row-between">
+      <view>
+        <text class="poi-name">{{item.name}}</text>
+        <view class="muted" style="margin-top: 6rpx;">{{item.badge_text}}</view>
+      </view>
+      <view class="wait-box {{item.crowd_level === 'FREE' ? 'wait-free' : (item.crowd_level === 'MODERATE' ? 'wait-mod' : 'wait-crowd')}}">
+        <text class="wait-num">{{item.wait_min}}</text>
+        <text class="wait-unit">分钟</text>
+      </view>
+    </view>
+
+    <view class="report-row row-between">
+      <text class="muted">我刚路过，顺手报一下：</text>
+      <view class="row-start" style="gap: 10rpx;">
+        <view class="rep-btn" data-id="{{item.poi_id}}" data-level="FREE" bindtap="onReport">🟢不排</view>
+        <view class="rep-btn" data-id="{{item.poi_id}}" data-level="MODERATE" bindtap="onReport">🟡小排</view>
+        <view class="rep-btn" data-id="{{item.poi_id}}" data-level="CROWDED" bindtap="onReport">🔴很挤</view>
+      </view>
+    </view>
+  </view>
+  </view>
+</view>

@@ -1,0 +1,31 @@
+.season-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 99;
+}
+
+.particle {
+  position: absolute;
+  top: -48rpx;
+  animation-name: driftDown;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  user-select: none;
+}
+
+@keyframes driftDown {
+  0% {
+    transform: translate3d(0, -20rpx, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(26rpx, 52vh, 0) rotate(140deg);
+  }
+  100% {
+    transform: translate3d(-18rpx, 108vh, 0) rotate(280deg);
+  }
+}
