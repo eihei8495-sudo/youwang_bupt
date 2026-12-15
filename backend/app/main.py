@@ -361,6 +361,38 @@ def recommend_cards(req: RecommendRequest):
             (req.user_id,),
         ).fetchall()
         tasks = [dict(r) for r in task_rows]
+
+        # 若当前模式（如放松回血或深夜办事）在用户个人池里不足 3 条，自动从 52 条预存库中临时补充同模式候选，防止拿刷题凑数
+        target_cat_map = {"STUDY": ("STUDY",), "ERRAND": ("ERRAND", "LIFE"), "RECOVERY": ("RECOVERY",)}
+        wanted_cats = target_cat_map.get(req.energy_mode, ("ERRAND",))
+        existing_tpl_ids = {t.get("template_id") for t in tasks if t.get("template_id")}
+        same_mode_count = sum(1 for t in tasks if t.get("category") in wanted_cats)
+        if same_mode_count < 3:
+            tpl_rows = conn.execute(
+                f"SELECT * FROM task_templates WHERE category IN ({','.join('?' for _ in wanted_cats)}) LIMIT 6",
+                wanted_cats,
+            ).fetchall()
+            for r in tpl_rows:
+                if r["template_id"] not in existing_tpl_ids:
+                    tasks.append(
+                        {
+                            "task_id": f"tpl_{r['template_id']}",
+                            "template_id": r["template_id"],
+                            "title": r["title"],
+                            "category": r["category"],
+                            "poi_category": r["poi_category"],
+                            "target_poi_id": None,
+                            "est_duration_min": r["default_duration_min"],
+                            "remaining_min": r["default_duration_min"],
+                            "min_slice_min": r["min_slice_min"],
+                            "is_interruptible": r["is_interruptible"],
+                            "is_splittable": r["is_splittable"],
+                            "cognitive_load": r["cognitive_load"],
+                            "is_recurring": r["is_recurring"],
+                            "status": "ACTIVE",
+                        }
+                    )
+
         graph = campus_registry.get(req.campus_code)
 
         return compute_recommendations(
@@ -471,8 +503,13 @@ async def _enrich_task_with_llm(task_id: str, raw_text: str) -> None:
 
 @app.post("/api/v1/tasks/custom")
 async def create_custom_task(req: CustomTaskRequest, background_tasks: BackgroundTasks):
-    """立即用本地规则给出可用任务并入库，后台异步用 LLM 精修结构化标签"""
+    """创建自定义任务卡片：支持用户显式绑定到达地点、类别与时长；未指定时自动拆解"""
     initial = parse_task_with_rules(req.raw_text)
+    final_category = req.category or initial["category"]
+    final_duration = req.est_duration_min or initial["est_duration_min"]
+    final_poi_id = req.target_poi_id or None
+    final_poi_cat = None if final_poi_id else initial["poi_category"]
+
     task_id = f"ut_{uuid.uuid4().hex[:10]}"
     now_iso = datetime.now().isoformat(timespec="seconds")
 
@@ -484,17 +521,18 @@ async def create_custom_task(req: CustomTaskRequest, background_tasks: Backgroun
                 poi_category, target_poi_id, est_duration_min, remaining_min,
                 min_slice_min, is_interruptible, is_splittable,
                 cognitive_load, is_recurring, pickup_code, deadline, status, created_at
-            ) VALUES (?, ?, NULL, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'ACTIVE', ?)
+            ) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'ACTIVE', ?)
             """,
             (
                 task_id,
                 req.user_id,
                 initial["clean_title"],
-                initial["category"],
-                initial["poi_category"],
-                initial["est_duration_min"],
-                initial["est_duration_min"],
-                initial["min_slice_min"],
+                final_category,
+                final_poi_cat,
+                final_poi_id,
+                final_duration,
+                final_duration,
+                min(final_duration, initial["min_slice_min"]),
                 1 if initial["is_interruptible"] else 0,
                 1 if initial["is_splittable"] else 0,
                 initial["cognitive_load"],
@@ -504,7 +542,13 @@ async def create_custom_task(req: CustomTaskRequest, background_tasks: Backgroun
             ),
         )
 
-    background_tasks.add_task(_enrich_task_with_llm, task_id, req.raw_text)
+    # 仅在用户未显式指定地点/分类/时长时，才让后台 LLM 异步精修
+    if not (req.target_poi_id or req.category or req.est_duration_min):
+        background_tasks.add_task(_enrich_task_with_llm, task_id, req.raw_text)
+
+    initial["category"] = final_category
+    initial["est_duration_min"] = final_duration
+    initial["target_poi_id"] = final_poi_id
     return {"task_id": task_id, "parsed": initial}
 
 

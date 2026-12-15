@@ -178,10 +178,34 @@
   border-left: var(--card-left-accent);
 }
 
+.detail-header {
+  align-items: center;
+}
+
+.detail-title-wrap {
+  flex: 1;
+  min-width: 0;
+  gap: 12rpx;
+  flex-wrap: nowrap;
+}
+
 .detail-name {
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 700;
   color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-badge {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .close-x {

@@ -143,6 +143,9 @@ class CustomTaskRequest(BaseModel):
     user_id: str
     raw_text: str = Field(min_length=1, max_length=120)
     campus_code: CampusCode = "SHAHE"
+    target_poi_id: Optional[str] = Field(default=None, description="用户手动绑定的具体到达地点 ID")
+    category: Optional[Literal["ERRAND", "STUDY", "LIFE", "RECOVERY"]] = None
+    est_duration_min: Optional[int] = Field(default=None, ge=1, le=60)
 
 
 class ActivateTemplateRequest(BaseModel):

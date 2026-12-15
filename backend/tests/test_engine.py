@@ -36,14 +36,14 @@ def test_ema_timemap_decay_behavior():
     now = datetime(2026, 11, 10, 10, 0, 0)
 
     with db_session() as conn:
-        conn.execute("DELETE FROM crowd_feedbacks WHERE poi_id = 'SHAHE_PRINT_JZS_1F'")
-        base = estimate_poi_wait(conn, graph, "SHAHE_PRINT_JZS_1F", "10:00", now_dt=now)
-        record_crowd_feedback(conn, "SHAHE", "SHAHE_PRINT_JZS_1F", "CROWDED", "10:00", now_dt=now)
+        conn.execute("DELETE FROM crowd_feedbacks WHERE poi_id = 'SHAHE_MART_DICHAO'")
+        base = estimate_poi_wait(conn, graph, "SHAHE_MART_DICHAO", "10:00", now_dt=now)
+        record_crowd_feedback(conn, "SHAHE", "SHAHE_MART_DICHAO", "CROWDED", "10:00", now_dt=now)
         after_5m = estimate_poi_wait(
-            conn, graph, "SHAHE_PRINT_JZS_1F", "10:05", now_dt=now + timedelta(minutes=5)
+            conn, graph, "SHAHE_MART_DICHAO", "10:05", now_dt=now + timedelta(minutes=5)
         )
         after_100m = estimate_poi_wait(
-            conn, graph, "SHAHE_PRINT_JZS_1F", "11:40", now_dt=now + timedelta(minutes=100)
+            conn, graph, "SHAHE_MART_DICHAO", "11:40", now_dt=now + timedelta(minutes=100)
         )
 
     assert after_5m["wait_min"] > base["wait_min"]
@@ -69,7 +69,7 @@ def test_tri_matching_pruning_and_ab_switch():
         },
         {
             "task_id": "t_print",
-            "title": "教综S楼顺路自助打印",
+            "title": "去打印实验报告",
             "category": "ERRAND",
             "poi_category": "PRINT_SHOP",
             "est_duration_min": 4,

@@ -1,19 +1,47 @@
 <view class="page-root {{themeClass}}">
   <season-deco enabled="{{seasonDecoEnabled}}" season="{{seasonKey}}" />
   <view class="page-wrap">
-  <!-- 闲时自然语言待办录入（后端异步 LLM 拆解打标） -->
+  <!-- 自定义任务卡片（支持绑定具体到达地点、分类与时长） -->
   <view class="card ai-box">
-    <view class="ai-title">✨ 一句话添加待办（自动拆解时长与顺路地点）</view>
+    <view class="ai-title">✨ 自定义任务卡片（可绑定到达地点）</view>
     <view class="input-row">
       <input
         class="ai-input"
-        placeholder="例：今天下午前去教三1楼打印实验报告"
+        placeholder="例：去好邻居买牛奶 / 去实验室拿U盘"
         value="{{rawText}}"
         bindinput="onInputChange"
         confirm-type="done"
         bindconfirm="onAddCustomTask"
       />
       <view class="ai-btn" bindtap="onAddCustomTask">添加</view>
+    </view>
+
+    <!-- 绑定到达地点 + 分类 + 时长 -->
+    <view class="custom-opts">
+      <view class="opt-row row-between">
+        <text class="opt-label">📍 绑定到达地点</text>
+        <picker mode="selector" range="{{poiNames}}" value="{{selectedPoiIdx}}" bindchange="onPoiPick">
+          <view class="opt-val">{{poiNames[selectedPoiIdx] || '不限地点(智能识别)'}} ▾</view>
+        </picker>
+      </view>
+      <view class="opt-row row-between">
+        <text class="opt-label">🏷️ 归属模式</text>
+        <picker mode="selector" range="{{catPickNames}}" value="{{selectedCatPickIdx}}" bindchange="onCatPick">
+          <view class="opt-val">{{catPickNames[selectedCatPickIdx]}} ▾</view>
+        </picker>
+      </view>
+      <view class="opt-row row-between" style="border-bottom: none;">
+        <text class="opt-label">⏱ 预估时长</text>
+        <view class="row-start" style="gap: 8rpx;">
+          <text
+            wx:for="{{[5, 10, 15, 20]}}"
+            wx:key="*this"
+            class="dur-chip {{customDuration === item ? 'dur-chip-active' : ''}}"
+            data-min="{{item}}"
+            bindtap="onPickDuration"
+          >{{item}}分</text>
+        </view>
+      </view>
     </view>
   </view>
 

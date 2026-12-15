@@ -18,11 +18,9 @@ const CAMPUS_DATA = {
       { id: 'SHAHE_DORM_YANBEI', short_name: '雁北宿舍', name: '雁北学生公寓', type: 'BUILDING', parent: 'SHAHE_DORM_YANBEI', floor: 1, categories: ['DORM'] },
       { id: 'SHAHE_CANTEEN', short_name: '学生食堂', name: '沙河学生食堂', type: 'POI', parent: 'SHAHE_CANTEEN', floor: 1, categories: ['CANTEEN'], wait: 2.5 },
       { id: 'SHAHE_EXPRESS', short_name: '菜鸟驿站', name: '沙河菜鸟驿站快递中心', type: 'POI', parent: 'SHAHE_EXPRESS', floor: 1, categories: ['EXPRESS'], wait: 2.5 },
-      { id: 'SHAHE_PRINT_JZS_1F', short_name: '教综S自助打印', name: '教综S楼1层自助打印点', type: 'POI', parent: 'SHAHE_JIAOZONG_S', floor: 1, categories: ['PRINT_SHOP'], wait: 1.5 },
       { id: 'SHAHE_ADMIN', short_name: '学生事务中心', name: '沙河学生事务中心', type: 'POI', parent: 'SHAHE_ADMIN', floor: 2, categories: ['ADMIN'], wait: 3.0 },
       { id: 'SHAHE_COFFEE_ZH', short_name: '智慧楼咖啡', name: '智慧教学楼一层咖啡自提点', type: 'POI', parent: 'SHAHE_ZHIHUI', floor: 1, categories: ['COFFEE'], wait: 2.0 },
-      { id: 'SHAHE_VENDING_JZS', short_name: '教综S售货机', name: '教综S楼自动售货机', type: 'POI', parent: 'SHAHE_JIAOZONG_S', floor: 1, categories: ['VENDING'], wait: 0.5 },
-      { id: 'SHAHE_MART_DICHAO', short_name: '地超(雁北1号楼)', name: '地超（雁北1号楼）', type: 'POI', parent: 'SHAHE_DORM_YANBEI', floor: 1, categories: ['MART', 'VENDING'], wait: 1.5 },
+      { id: 'SHAHE_MART_DICHAO', short_name: '地超(雁北1号楼)', name: '地超（雁北1号楼·超市/打印）', type: 'POI', parent: 'SHAHE_DORM_YANBEI', floor: 1, categories: ['MART', 'VENDING', 'PRINT_SHOP'], wait: 1.5 },
       { id: 'SHAHE_MART_HAOLINJU', short_name: '好邻居(雁西3号楼)', name: '好邻居（雁西3号楼）', type: 'POI', parent: 'SHAHE_DORM_YANXI', floor: 1, categories: ['MART', 'VENDING'], wait: 1.2 },
       { id: 'SHAHE_GARDEN', short_name: '中心绿地', name: '沙河中心人工湖步道', type: 'POI', parent: 'SHAHE_GARDEN', floor: 1, categories: ['OUTDOOR'], wait: 0.0 }
     ],
@@ -78,23 +76,20 @@ const CAMPUS_DATA = {
   }
 };
 
-const DEFAULT_TEMPLATES = [
-  { template_id: 'T001', title: '去菜鸟驿站取待取快递', category: 'ERRAND', poi_category: 'EXPRESS', default_duration_min: 4, is_splittable: false, cognitive_load: 'LOW', is_recurring: false, description: '顺路取出快递，避开午晚高峰排队' },
-  { template_id: 'T002', title: '自助打印实验报告或课件', category: 'ERRAND', poi_category: 'PRINT_SHOP', default_duration_min: 4, is_splittable: false, cognitive_load: 'LOW', is_recurring: false, description: '教学楼内自助打印不绕路' },
-  { template_id: 'T004', title: '去学生事务中心盖章或交表', category: 'ERRAND', poi_category: 'ADMIN', default_duration_min: 6, is_splittable: false, cognitive_load: 'LOW', is_recurring: false, description: '课间顺路办完行政盖章' },
-  { template_id: 'T016', title: '背诵 15 个四六级核心单词', category: 'STUDY', poi_category: null, default_duration_min: 8, is_splittable: true, cognitive_load: 'MEDIUM', is_recurring: true, description: '经典碎片微学习，随时可中断' },
-  { template_id: 'T018', title: '整理上节课板书拍照与重点笔记', category: 'STUDY', poi_category: null, default_duration_min: 8, is_splittable: true, cognitive_load: 'MEDIUM', is_recurring: true, description: '趁记忆最清晰快速梳理' },
-  { template_id: 'T020', title: '刷 1 道 LeetCode 每日一题思路', category: 'STUDY', poi_category: null, default_duration_min: 15, is_splittable: true, cognitive_load: 'HIGH', is_recurring: true, description: '适合满电状态的较长空档' },
-  { template_id: 'T031', title: '去自动售货机买水或补给饮料', category: 'LIFE', poi_category: 'VENDING', default_duration_min: 2, is_splittable: false, cognitive_load: 'LOW', is_recurring: true, description: '同楼层/一层秒买，绝不耽误上课' },
-  { template_id: 'T032', title: '去咖啡自提点取一杯提神咖啡', category: 'LIFE', poi_category: 'COFFEE', default_duration_min: 3, is_splittable: false, cognitive_load: 'LOW', is_recurring: true, description: '手机提前下单，顺路到店自提' },
-  { template_id: 'T043', title: '绕中心绿地散步 8 分钟去下个教室', category: 'RECOVERY', poi_category: 'OUTDOOR', default_duration_min: 8, is_splittable: true, cognitive_load: 'LOW', is_recurring: true, description: '呼吸新鲜空气，积极切换大脑状态' },
-  { template_id: 'T044', title: '去接满一杯温水并活动颈椎肩颈', category: 'RECOVERY', poi_category: null, default_duration_min: 4, is_splittable: false, cognitive_load: 'LOW', is_recurring: true, description: '久坐听课后最有效的物理放松' }
+const DEFAULT_TEMPLATES = require('./preset_tasks');
+
+const STARTER_IDS = [
+  'T001', 'T002', 'T004', 'T010', 'T013', 'T014',
+  'T016', 'T018', 'T019', 'T020',
+  'T031', 'T032', 'T035', 'T037',
+  'T043', 'T044', 'T045', 'T046', 'T047'
 ];
 
 function getLocalTasks() {
   let tasks = wx.getStorageSync('youwang_local_tasks');
-  if (!tasks || !tasks.length) {
-    tasks = DEFAULT_TEMPLATES.map((t, idx) => ({
+  if (!tasks || tasks.length < 12) {
+    const starterList = DEFAULT_TEMPLATES.filter(t => STARTER_IDS.includes(t.template_id));
+    tasks = starterList.map((t, idx) => ({
       task_id: `lt_${idx + 1}`,
       template_id: t.template_id,
       title: t.title,
@@ -205,76 +200,125 @@ function localRecommend(req) {
   const scored = [];
   let filteredOut = 0;
 
+  const customPlaces = getCustomPlaces(campus.campus_code);
+  const allNodes = campus.nodes.concat(
+    customPlaces.map(cp => ({
+      id: cp.id,
+      short_name: `★${cp.short_name}`,
+      name: cp.name,
+      type: 'POI',
+      parent: cp.id,
+      floor: 1,
+      wait: 0.5,
+      x: cp.x,
+      y: cp.y,
+      isCustomPlace: true
+    }))
+  );
+
   tasks.forEach(t => {
-    let poi = null;
-    if (t.poi_category) {
-      poi = campus.nodes.find(n => (n.categories || []).includes(t.poi_category)) || null;
+    // 脑力模式硬语义护栏：放松回血绝不推刷题；满电学习绝不推躺平休息
+    if (req.energy_mode === 'RECOVERY' && t.category === 'STUDY') return;
+    if (req.energy_mode === 'STUDY' && t.category === 'RECOVERY') return;
+    if (req.energy_mode === 'ERRAND' && t.category === 'STUDY' && t.cognitive_load === 'HIGH') return;
+
+    let candidatePois = [null];
+    if (t.target_poi_id) {
+      const exact = allNodes.find(n => n.id === t.target_poi_id);
+      if (exact) candidatePois = [exact];
+    } else if (t.poi_category) {
+      const matched = campus.nodes.filter(n => (n.categories || []).includes(t.poi_category));
+      if (matched.length > 0) candidatePois = matched;
     }
-    const sameBuilding = !!(poi && poi.parent === startNode.parent);
-    const totalTravel = poi
-      ? Number((verticalTime(req.start_floor, 1) + (planeWalk(campus, startNode.id, poi.id) + planeWalk(campus, poi.id, endNode.id)) / speed + verticalTime(1, req.end_floor)).toFixed(1))
-      : directMin;
-    const detour = Number(Math.max(0, totalTravel - directMin).toFixed(1));
-    const ov = poi ? overrides[poi.id] : null;
-    const waitMin = poi ? (ov ? ov.wait_min : (poi.wait || 1.5)) : 0;
-    const buffer = (!poi || sameBuilding) ? 1.5 : 2.5;
-    const avail = req.gap_minutes - totalTravel - waitMin - buffer - 1.0;
 
-    if (avail < (t.is_splittable ? Math.min(5, t.est_duration_min) : t.est_duration_min)) {
-      filteredOut += 1;
-      return;
-    }
-    const workMin = t.is_splittable ? Math.min(t.est_duration_min, Math.floor(avail)) : t.est_duration_min;
-    const sDetour = Math.exp(-0.22 * (detour + waitMin));
-    let sEnergy = 0.5;
-    if (req.energy_mode === 'STUDY') sEnergy = t.category === 'STUDY' ? 1.0 : 0.45;
-    if (req.energy_mode === 'ERRAND') sEnergy = (t.category === 'ERRAND' || t.category === 'LIFE') ? 1.0 : 0.5;
-    if (req.energy_mode === 'RECOVERY') sEnergy = t.category === 'RECOVERY' ? 1.0 : (t.category === 'LIFE' ? 0.75 : 0.25);
+    let bestCard = null;
+    candidatePois.forEach(poi => {
+      const sameBuilding = !!(poi && !poi.isCustomPlace && poi.parent === startNode.parent);
+      let leg1Plane = 0;
+      let leg2Plane = 0;
+      if (poi) {
+        if (poi.isCustomPlace) {
+          leg1Plane = estimateWalkByCoord(campus.campus_code, poi.x, poi.y, startNode.id);
+          leg2Plane = estimateWalkByCoord(campus.campus_code, poi.x, poi.y, endNode.id);
+        } else {
+          leg1Plane = planeWalk(campus, startNode.id, poi.id);
+          leg2Plane = planeWalk(campus, poi.id, endNode.id);
+        }
+      }
+      const totalTravel = poi
+        ? Number((verticalTime(req.start_floor, 1) + (leg1Plane + leg2Plane) / speed + verticalTime(1, req.end_floor)).toFixed(1))
+        : directMin;
+      const detour = Number(Math.max(0, totalTravel - directMin).toFixed(1));
+      const ov = poi ? overrides[poi.id] : null;
+      const waitMin = poi ? (ov ? ov.wait_min : (poi.wait || 1.5)) : 0;
+      const buffer = (!poi || sameBuilding) ? 1.5 : 2.5;
+      const avail = req.gap_minutes - totalTravel - waitMin - buffer - 1.0;
 
-    const score = Number((0.4 * sDetour + 0.35 * sEnergy + 0.25 * (sameBuilding ? 0.95 : 0.6)).toFixed(3));
-    const legToEnd = poi ? Number((planeWalk(campus, poi.id, endNode.id) / speed + verticalTime(1, req.end_floor)).toFixed(1)) : directMin;
-    const mustLeaveIn = Math.max(1, Number((req.gap_minutes - legToEnd - 2).toFixed(1)));
-    const arriveEarly = Math.max(1, Number((req.gap_minutes - totalTravel - waitMin - workMin).toFixed(1)));
-    const crowdLevel = waitMin <= 2.2 ? 'FREE' : (waitMin <= 5.5 ? 'MODERATE' : 'CROWDED');
+      if (avail < (t.is_splittable ? Math.min(5, t.est_duration_min) : t.est_duration_min)) {
+        return;
+      }
+      const workMin = t.is_splittable ? Math.min(t.est_duration_min, Math.floor(avail)) : t.est_duration_min;
+      const sDetour = Math.exp(-0.22 * (detour + waitMin));
+      let sEnergy = 0.5;
+      if (req.energy_mode === 'STUDY') sEnergy = t.category === 'STUDY' ? 1.0 : 0.45;
+      if (req.energy_mode === 'ERRAND') sEnergy = (t.category === 'ERRAND' || t.category === 'LIFE') ? 1.0 : 0.5;
+      if (req.energy_mode === 'RECOVERY') sEnergy = t.category === 'RECOVERY' ? 1.0 : (t.category === 'LIFE' ? 0.75 : 0.25);
 
-    scored.push({
-      card_id: `loc_${t.task_id}`,
-      is_bundle: false,
-      task_ids: [t.task_id],
-      title: t.title,
-      category: t.category,
-      poi_id: poi ? poi.id : null,
-      poi_name: poi ? poi.short_name : '当前座位/线上',
-      pickup_code: t.pickup_code || null,
-      cognitive_load: t.cognitive_load,
-      score,
-      detour_badge: !poi ? '原地可做 · 零绕路' : (sameBuilding ? '同楼顺路 · 不出教学楼' : `顺路 · 仅多走 ${detour} 分钟`),
-      time_summary: `总耗时约 ${Math.round(totalTravel + waitMin + workMin)} 分钟（交通${totalTravel}m + 排队${waitMin}m + 办事${workMin}m）`,
-      crowd_badge: !poi ? '座位/线上即可完成 · 无需排队' : (ov ? `🟢 刚刚有同学反馈：${ov.label}` : (crowdLevel === 'FREE' ? '🟢 该时段通常空闲 · 预计不排队' : '🟡 该时段小幅排队')),
-      crowd_level: crowdLevel,
-      reason_tags: [!poi ? '零移动' : (sameBuilding ? '同楼不出门' : '顺路可达'), `提前${Math.round(arriveEarly)}m到教室`],
-      breakdown: {
-        direct_travel_min: directMin,
-        total_travel_min: totalTravel,
-        detour_min: detour,
-        wait_min: waitMin,
-        task_work_min: workMin,
-        buffer_min: buffer,
-        arrive_early_min: arriveEarly,
-        must_leave_in_min: mustLeaveIn,
-        must_leave_at: formatNowPlus(mustLeaveIn)
+      const score = Number((0.4 * sDetour + 0.35 * sEnergy + 0.25 * (sameBuilding ? 0.95 : 0.6)).toFixed(3));
+      const legToEnd = poi ? Number((planeWalk(campus, poi.id, endNode.id) / speed + verticalTime(1, req.end_floor)).toFixed(1)) : directMin;
+      const mustLeaveIn = Math.max(1, Number((req.gap_minutes - legToEnd - 2).toFixed(1)));
+      const arriveEarly = Math.max(1, Number((req.gap_minutes - totalTravel - waitMin - workMin).toFixed(1)));
+      const crowdLevel = waitMin <= 2.2 ? 'FREE' : (waitMin <= 5.5 ? 'MODERATE' : 'CROWDED');
+
+      const card = {
+        card_id: `loc_${t.task_id}`,
+        is_bundle: false,
+        task_ids: [t.task_id],
+        title: t.title,
+        category: t.category,
+        poi_id: poi ? poi.id : null,
+        poi_name: poi ? poi.short_name : '当前座位/线上',
+        pickup_code: t.pickup_code || null,
+        cognitive_load: t.cognitive_load,
+        score,
+        detour_badge: !poi ? '原地可做 · 零绕路' : (sameBuilding ? '同楼顺路 · 不出楼' : `顺路 · 仅多走 ${detour} 分钟`),
+        time_summary: `总耗时约 ${Math.round(totalTravel + waitMin + workMin)} 分钟（交通${totalTravel}m + 排队${waitMin}m + 办事${workMin}m）`,
+        crowd_badge: !poi ? '座位/线上即可完成 · 无需排队' : (ov ? `🟢 刚刚有同学反馈：${ov.label}` : (crowdLevel === 'FREE' ? '🟢 该时段通常空闲 · 预计不排队' : '🟡 该时段小幅排队')),
+        crowd_level: crowdLevel,
+        reason_tags: [!poi ? '零移动' : (sameBuilding ? '下楼即达' : '顺路可达'), `提前${Math.round(arriveEarly)}m到教室`],
+        breakdown: {
+          direct_travel_min: directMin,
+          total_travel_min: totalTravel,
+          detour_min: detour,
+          wait_min: waitMin,
+          task_work_min: workMin,
+          buffer_min: buffer,
+          arrive_early_min: arriveEarly,
+          must_leave_in_min: mustLeaveIn,
+          must_leave_at: formatNowPlus(mustLeaveIn)
+        }
+      };
+      if (!bestCard || card.score > bestCard.score) {
+        bestCard = card;
       }
     });
+
+    if (bestCard) {
+      scored.push(bestCard);
+    } else {
+      filteredOut += 1;
+    }
   });
 
   scored.sort((a, b) => b.score - a.score);
-  // 异质多样性挑选前 3 张
+  // 优先挑符合当前主模式的卡片，保证三个状态切换时完全不同
+  const primarySet = req.energy_mode === 'STUDY'
+    ? { STUDY: true }
+    : (req.energy_mode === 'RECOVERY' ? { RECOVERY: true } : { ERRAND: true, LIFE: true });
   const picked = [];
-  const usedCat = {};
   scored.forEach(c => {
-    if (picked.length < 3 && (!usedCat[c.category] || picked.length === 0)) {
+    if (picked.length < 3 && primarySet[c.category]) {
       picked.push(c);
-      usedCat[c.category] = true;
     }
   });
   scored.forEach(c => {
@@ -300,7 +344,7 @@ const MAP_PIN_LAYOUT = {
     ratio: 1.032, // height / width
     scaleMinPerPct: 0.11, // 约 100m 比例尺换算：地图每 1% 距离约 0.11 分钟步行
     pins: [
-      { id: 'SHAHE_DORM_YANBEI', short_name: '雁北宿舍', name: '学生公寓雁北园', x: 43, y: 50, open: '全天开放', desc: '雁北1-6号楼，含1号楼「地超」超市' },
+      { id: 'SHAHE_DORM_YANBEI', short_name: '雁北宿舍', name: '学生公寓雁北园', x: 43, y: 50, open: '全天开放', desc: '雁北1-6号楼，1号楼含「地超」（超市购物/打印）' },
       { id: 'SHAHE_CLINIC', short_name: '医务室', name: '沙河校医院/医务室', x: 56, y: 42, open: '08:00-17:30', desc: '北邮星塔西侧，基础诊疗与开药' },
       { id: 'SHAHE_ADMIN', short_name: '综合办公楼', name: '综合办公楼 / 学生活动中心', x: 59, y: 50, open: '08:30-17:00', desc: '学生事务盖章、文创店与学生活动中心' },
       { id: 'SHAHE_LIBRARY', short_name: '图书馆', name: '沙河图书馆', x: 71, y: 50, open: '07:30-22:30', desc: '借还书、自习与1层自助打印区' },
@@ -310,7 +354,7 @@ const MAP_PIN_LAYOUT = {
       { id: 'SHAHE_GONGJIAO', short_name: '公共教学楼', name: '公共教学楼(东/西区)', x: 56, y: 64, open: '07:00-22:30', desc: '东/西区教室与礼堂，紧邻教综与食堂' },
       { id: 'SHAHE_CANTEEN', short_name: '学生餐厅', name: '沙河学生餐厅', x: 55, y: 79, open: '06:40-21:30', desc: '11:45-12:35 为午高峰，建议错峰就餐' },
       { id: 'SHAHE_JIAOZONG_N', short_name: '教综N楼', name: '教学实验综合楼 N楼', x: 72, y: 60, open: '07:00-22:30', desc: '主力教学楼，紧邻智慧楼与图书馆' },
-      { id: 'SHAHE_JIAOZONG_S', short_name: '教综S楼', name: '教学实验综合楼 S楼', x: 72, y: 67, open: '07:00-22:30', desc: '含1层自助打印点与自动售货机' },
+      { id: 'SHAHE_JIAOZONG_S', short_name: '教综S楼', name: '教学实验综合楼 S楼', x: 72, y: 67, open: '07:00-22:30', desc: '主力教学楼，紧邻教综N楼、公共教学楼与工程实验楼' },
       { id: 'SHAHE_ZHIHUI', short_name: '智慧教学楼', name: '智慧教学楼 (S1)', x: 84, y: 61, open: '07:00-22:30', desc: '含1层咖啡自提点，近教综N楼' },
       { id: 'SHAHE_GONGCHENG', short_name: '工程实验楼', name: '工程实验楼 (S3)', x: 85, y: 74, open: '07:30-22:00', desc: '物理实验、数电实验等实验教学区' },
       { id: 'SHAHE_GARDEN', short_name: '中心人工湖', name: '中心人工湖与绿地', x: 72, y: 75, open: '06:00-23:00', desc: '课间散步回血放松区域' }

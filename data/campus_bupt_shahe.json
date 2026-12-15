@@ -171,23 +171,6 @@
         "09:35-10:00": 2.5
       }
     },
-    "SHAHE_PRINT_JZS_1F": {
-      "id": "SHAHE_PRINT_JZS_1F",
-      "name": "教综S楼1层自助打印点",
-      "short_name": "教综S自助打印",
-      "type": "POI",
-      "parent_building": "SHAHE_JIAOZONG_S",
-      "floor": 1,
-      "has_elevator": false,
-      "open_hours": ["07:30", "22:00"],
-      "categories": ["PRINT_SHOP"],
-      "tidal_wait_min": {
-        "default": 1.2,
-        "07:40-08:05": 4.0,
-        "09:35-09:55": 3.0,
-        "12:45-13:05": 3.5
-      }
-    },
     "SHAHE_PRINT_LIB": {
       "id": "SHAHE_PRINT_LIB",
       "name": "图书馆1层自助打印区",
@@ -220,21 +203,6 @@
         "15:00-16:30": 4.5
       }
     },
-    "SHAHE_VENDING_JZS": {
-      "id": "SHAHE_VENDING_JZS",
-      "name": "教综S楼自动售货与咖啡机",
-      "short_name": "教综S售货机",
-      "type": "POI",
-      "parent_building": "SHAHE_JIAOZONG_S",
-      "floor": 1,
-      "has_elevator": false,
-      "open_hours": ["07:00", "22:30"],
-      "categories": ["VENDING", "COFFEE"],
-      "tidal_wait_min": {
-        "default": 0.5,
-        "09:35-09:55": 1.5
-      }
-    },
     "SHAHE_COFFEE_ZH": {
       "id": "SHAHE_COFFEE_ZH",
       "name": "智慧教学楼一层咖啡自提点",
@@ -253,14 +221,14 @@
     },
     "SHAHE_MART_DICHAO": {
       "id": "SHAHE_MART_DICHAO",
-      "name": "地超（雁北1号楼）",
+      "name": "地超（雁北1号楼·超市/打印）",
       "short_name": "地超(雁北1号楼)",
       "type": "POI",
       "parent_building": "SHAHE_DORM_YANBEI",
       "floor": 1,
       "has_elevator": false,
       "open_hours": ["07:30", "22:30"],
-      "categories": ["MART", "VENDING"],
+      "categories": ["MART", "VENDING", "PRINT_SHOP"],
       "tidal_wait_min": {
         "default": 1.5,
         "11:55-12:35": 4.5,

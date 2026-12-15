@@ -115,12 +115,12 @@
 
       <!-- 极简地点详情卡（点击任意点位展开，零臃肿按钮） -->
       <view class="card detail-card" wx:if="{{selectedPin && !addingMode}}">
-        <view class="row-between">
-          <view>
+        <view class="row-between detail-header">
+          <view class="row-start detail-title-wrap">
             <text class="detail-name">{{selectedPin.name}}</text>
-            <text class="pill {{selectedPin.isCustom ? 'pill-blue' : 'pill-gray'}}" style="margin-left: 12rpx; padding: 4rpx 14rpx; font-size: 20rpx;">
+            <view class="detail-badge {{selectedPin.isCustom ? 'pill-blue' : 'pill-gray'}}">
               {{selectedPin.isCustom ? '个人地点' : '校园公共'}}
-            </text>
+            </view>
           </view>
           <text class="close-x" bindtap="onCloseDetail">✕</text>
         </view>

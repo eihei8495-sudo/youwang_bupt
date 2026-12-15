@@ -4,8 +4,6 @@ const theme = require('../../utils/theme');
 
 // 将楼内子 POI 归属到主楼宇点位，避免地图标注堆叠
 const SUB_POI_PARENT = {
-  SHAHE_PRINT_JZS_1F: 'SHAHE_JIAOZONG_S',
-  SHAHE_VENDING_JZS: 'SHAHE_JIAOZONG_S',
   SHAHE_PRINT_LIB: 'SHAHE_LIBRARY',
   SHAHE_COFFEE_ZH: 'SHAHE_ZHIHUI',
   SHAHE_MART_DICHAO: 'SHAHE_DORM_YANBEI',
@@ -150,18 +148,27 @@ Page({
 
   onTapMapCanvas(e) {
     if (!this.data.addingMode) return;
-    const touchX = e.detail.x;
-    const touchY = e.detail.y;
+    const touch = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
     const query = wx.createSelectorQuery();
-    query.select('#campusMapBox').boundingClientRect(rect => {
+    query.select('#campusMapBox').boundingClientRect();
+    query.selectViewport().scrollOffset();
+    query.exec(res => {
+      const rect = res && res[0];
+      const vp = res && res[1];
       if (!rect || !rect.width || !rect.height) return;
-      const pctX = Math.max(5, Math.min(95, Math.round(((touchX - rect.left) / rect.width) * 100)));
-      const pctY = Math.max(5, Math.min(95, Math.round(((touchY - rect.top) / rect.height) * 100)));
+      const clientX = (touch && touch.clientX !== undefined)
+        ? touch.clientX
+        : (e.detail.x - (vp ? vp.scrollLeft : 0));
+      const clientY = (touch && touch.clientY !== undefined)
+        ? touch.clientY
+        : (e.detail.y - (vp ? vp.scrollTop : 0));
+      const pctX = Math.max(5, Math.min(95, Math.round(((clientX - rect.left) / rect.width) * 100)));
+      const pctY = Math.max(5, Math.min(95, Math.round(((clientY - rect.top) / rect.height) * 100)));
       this.setData({
         draftCoord: { x: pctX, y: pctY },
         draftBindMode: 'COORD'
       });
-    }).exec();
+    });
   },
 
   onDraftNameInput(e) {

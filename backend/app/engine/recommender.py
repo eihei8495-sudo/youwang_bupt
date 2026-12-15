@@ -123,6 +123,14 @@ def compute_recommendations(
             continue
         if task.get("task_id") in excluded_set:
             continue
+        # 脑力模式硬语义护栏：放松回血绝不推刷题学习；满电学习绝不推纯休息
+        t_cat = task.get("category", "ERRAND")
+        if req.energy_mode == "RECOVERY" and t_cat == "STUDY":
+            continue
+        if req.energy_mode == "STUDY" and t_cat == "RECOVERY":
+            continue
+        if req.energy_mode == "ERRAND" and t_cat == "STUDY" and task.get("cognitive_load") == "HIGH":
+            continue
         cd_until = task.get("cooldown_until")
         if cd_until:
             try:
@@ -195,9 +203,9 @@ def compute_recommendations(
             s_pref = float(pref_map.get(task.get("category", "ERRAND"), 0.5))
 
             if has_personal_pref:
-                score = 0.30 * s_detour + 0.20 * s_urgency + 0.15 * s_fit + 0.20 * s_energy + 0.15 * s_pref
+                score = 0.25 * s_detour + 0.15 * s_urgency + 0.15 * s_fit + 0.35 * s_energy + 0.10 * s_pref
             else:
-                score = 0.35 * s_detour + 0.25 * s_urgency + 0.15 * s_fit + 0.25 * s_energy
+                score = 0.30 * s_detour + 0.18 * s_urgency + 0.12 * s_fit + 0.40 * s_energy
 
             # 同楼顺路微加成（特别保护北邮高楼层课间体验）
             if poi_id and same_building:
@@ -251,7 +259,13 @@ def compute_recommendations(
         selected_cards.append(bundle_card)
         used_task_ids.update(bundle_card.task_ids)
 
-    # 先挑不同类别的高分任务
+    # 先挑符合当前主模式的高分任务，保证三个状态切换时卡片显著不同
+    primary_cats = {
+        "STUDY": {"STUDY"},
+        "ERRAND": {"ERRAND", "LIFE"},
+        "RECOVERY": {"RECOVERY"},
+    }.get(req.energy_mode, {"ERRAND"})
+
     for cand in candidates:
         if len(selected_cards) >= 3:
             break
@@ -259,12 +273,12 @@ def compute_recommendations(
         cat = cand["task"]["category"]
         if tid in used_task_ids:
             continue
-        if len(selected_cards) == 0 or cat not in used_categories:
+        if cat in primary_cats:
             selected_cards.append(_candidate_to_card(cand, direct_min, len(selected_cards) + 1))
             used_categories.add(cat)
             used_task_ids.add(tid)
 
-    # 若不足 3 张，按分数补齐
+    # 若主模式不足 3 张，再按高分补齐非冲突类别
     for cand in candidates:
         if len(selected_cards) >= 3:
             break

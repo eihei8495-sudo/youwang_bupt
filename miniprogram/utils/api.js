@@ -387,9 +387,18 @@ module.exports = {
     }
   },
 
-  async createCustomTask(userId, rawText, campusCode) {
+  async createCustomTask(userId, rawText, campusCode, options) {
+    const opts = options || {};
+    const reqBody = {
+      user_id: userId,
+      raw_text: rawText,
+      campus_code: campusCode,
+      target_poi_id: opts.target_poi_id || null,
+      category: opts.category || null,
+      est_duration_min: opts.est_duration_min || null
+    };
     try {
-      return await request('POST', '/api/v1/tasks/custom', { user_id: userId, raw_text: rawText, campus_code: campusCode });
+      return await request('POST', '/api/v1/tasks/custom', reqBody);
     } catch (e) {
       const tasks = local.getLocalTasks();
       const mCode = rawText.match(/(?:取件码|提货码|提取码|凭)[：:\s]*([A-Za-z0-9]{1,4}(?:-[A-Za-z0-9]{1,5}){1,3})|\b(\d{1,2}-\d{1,2}-\d{3,5})\b/i);
@@ -397,14 +406,17 @@ module.exports = {
       const isPrint = rawText.includes('打印');
       const isExpress = !!pickupCode || rawText.includes('快递') || rawText.includes('驿站');
       const isStudy = rawText.includes('单词') || rawText.includes('复习') || rawText.includes('听力');
+      const estDur = opts.est_duration_min || (isStudy ? 10 : 5);
       const newTask = {
         task_id: `lt_${Date.now()}`,
         title: pickupCode ? `驿站取快递 (${pickupCode})` : rawText.slice(0, 24),
-        category: isStudy ? 'STUDY' : 'ERRAND',
-        poi_category: isPrint ? 'PRINT_SHOP' : (isExpress ? 'EXPRESS' : null),
+        category: opts.category || (isStudy ? 'STUDY' : 'ERRAND'),
+        poi_category: opts.target_poi_id ? null : (isPrint ? 'PRINT_SHOP' : (isExpress ? 'EXPRESS' : null)),
+        target_poi_id: opts.target_poi_id || null,
+        target_poi_name: opts.target_poi_name || null,
         pickup_code: pickupCode,
-        est_duration_min: isStudy ? 10 : 5,
-        remaining_min: isStudy ? 10 : 5,
+        est_duration_min: estDur,
+        remaining_min: estDur,
         is_splittable: isStudy,
         cognitive_load: isStudy ? 'MEDIUM' : 'LOW',
         is_recurring: false,
@@ -413,7 +425,7 @@ module.exports = {
       tasks.unshift(newTask);
       local.saveLocalTasks(tasks);
       const pending = wx.getStorageSync('youwang_pending_tasks') || [];
-      pending.push({ raw_text: rawText, campus_code: campusCode });
+      pending.push({ raw_text: rawText, campus_code: campusCode, ...opts });
       wx.setStorageSync('youwang_pending_tasks', pending.slice(-30));
       return { task_id: newTask.task_id, parsed: newTask, _offline: true };
     }

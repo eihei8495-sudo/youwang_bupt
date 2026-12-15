@@ -177,7 +177,12 @@ def seed_demo_user_if_needed(conn: sqlite3.Connection, user_id: str, campus_code
 
     now_iso = datetime.now().isoformat(timespec="seconds")
     if task_count == 0:
-        starter_ids = ["T001", "T002", "T004", "T016", "T018", "T020", "T031", "T032", "T043", "T044"]
+        starter_ids = [
+            "T001", "T002", "T004", "T010", "T013", "T014",
+            "T016", "T018", "T019", "T020",
+            "T031", "T032", "T035", "T037",
+            "T043", "T044", "T045", "T046", "T047",
+        ]
         rows = conn.execute(
             f"SELECT * FROM task_templates WHERE template_id IN ({','.join('?' for _ in starter_ids)})",
             starter_ids,

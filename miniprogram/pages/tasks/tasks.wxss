@@ -35,6 +35,45 @@
   border-radius: 16rpx;
 }
 
+.custom-opts {
+  margin-top: 16rpx;
+  padding-top: 12rpx;
+  border-top: var(--border-divider);
+}
+
+.opt-row {
+  padding: 10rpx 0;
+  border-bottom: var(--border-divider);
+}
+
+.opt-label {
+  font-size: 24rpx;
+  color: var(--text-sub);
+}
+
+.opt-val {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-accent);
+  background: var(--bg-soft);
+  padding: 6rpx 16rpx;
+  border-radius: 10rpx;
+}
+
+.dur-chip {
+  font-size: 22rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: var(--bg-subtle);
+  color: var(--text-sub);
+}
+
+.dur-chip-active {
+  background: var(--primary);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
 .tab-bar {
   display: flex;
   background: var(--bg-segment);
